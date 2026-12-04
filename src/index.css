@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Tiro Devanagari Hindi", Georgia, serif;
+  --font-sans: "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Royal Blue & Vedic Gold Palette from User Swatch */
+  --color-royal-deep: #1D44B8;
+  --color-royal: #4169E1;
+  --color-royal-soft: #839DEB;
+  --color-gold-deep: #B8921D;
+  --color-gold: #E1B941;
+  --color-gold-soft: #EBD183;
+
+  /* Derived High-Contrast Surfaces & Ink */
+  --color-canvas: #F8FAFD;
+  --color-surface-tint: #EEF2FB;
+  --color-gold-wash: #FCF8EB;
+  --color-ivory: #FFFFFF;
+  --color-ink: #121C3A;
+  --color-ink-muted: #4A5578;
+  --color-hairline: #DCE3F2;
+  --color-royal-night: #0D1B45;
+  --color-royal-panel: #152863;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background-color: var(--color-canvas);
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}

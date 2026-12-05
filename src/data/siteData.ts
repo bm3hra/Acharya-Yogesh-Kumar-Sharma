@@ -9,12 +9,15 @@ export interface AstrologyService {
   category: string;
   iconKey:
     | 'kundli'
+    | 'tika'
     | 'vivah'
     | 'grih'
+    | 'neev'
     | 'shanti'
     | 'katha'
     | 'rudra'
     | 'vastu'
+    | 'durga'
     | 'puja';
   description: string;
   highlights: string[];
@@ -146,8 +149,8 @@ export const SERVICES: AstrologyService[] = [
     number: '01.',
     title: 'कुंडली मिलान एवं विवाह परामर्श',
     shortTitle: 'कुंडली मिलान',
-    price: 401,
-    duration: '30 मिनट',
+    price: 1100,
+    duration: '30–45 मिनट',
     category: 'विवाह एवं गुण मिलान',
     iconKey: 'kundli',
     description:
@@ -161,8 +164,25 @@ export const SERVICES: AstrologyService[] = [
     image: OFFICE_INFO.vivahImage,
   },
   {
-    id: 'vivah-sanskar',
+    id: 'lagna-tika',
     number: '02.',
+    title: 'लग्न टीका एवं सगाई पूजन',
+    shortTitle: 'लग्न टीका',
+    price: 1100,
+    duration: 'शुभ वैदिक विधि',
+    category: 'मांगलिक विवाह पूर्व संस्कार',
+    iconKey: 'tika',
+    description:
+      'विवाह से पूर्व शुभ मुहूर्त में लग्न पत्रिका लेखन, गणेश पूजन, वर-तिलक एवं पारंपरिक वैदिक मंत्रोच्चार के साथ मंगलमय लग्न टीका संस्कार का शुद्ध संपादन।',
+    highlights: [
+      'शुद्ध पंचांग आधारित लग्न पत्रिका लेखन',
+      'गणेश पूजन, कलश स्थापना व तिलक विधि',
+      'विवाह मुहूर्त एवं रस्म समय निर्धारण',
+    ],
+  },
+  {
+    id: 'vivah-sanskar',
+    number: '03.',
     title: 'विवाह संस्कार एवं वैवाहिक पूजा',
     shortTitle: 'विवाह संस्कार',
     price: 2100,
@@ -179,10 +199,10 @@ export const SERVICES: AstrologyService[] = [
   },
   {
     id: 'grih-pravesh',
-    number: '03.',
+    number: '04.',
     title: 'गृह प्रवेश एवं वास्तु शांति',
     shortTitle: 'गृह प्रवेश',
-    price: 1500,
+    price: 3100,
     duration: '2–3 घंटे',
     category: 'नवगृह एवं वास्तु पूजन',
     iconKey: 'grih',
@@ -195,11 +215,28 @@ export const SERVICES: AstrologyService[] = [
     ],
   },
   {
+    id: 'neev-muhurat',
+    number: '05.',
+    title: 'नींव का मुहूर्त एवं भूमि पूजन',
+    shortTitle: 'नींव का मुहूर्त',
+    price: 2100,
+    duration: '1.5–2 घंटे',
+    category: 'नवनिर्माण एवं शिलान्यास',
+    iconKey: 'neev',
+    description:
+      'नए भवन, मकान या प्रतिष्ठान के निर्माण आरंभ हेतु शुद्ध नक्षत्र व दिशा अनुसार भूमि पूजन, शिलान्यास, वास्तु नाग-कलश स्थापना एवं नींव का मुहूर्त पूजन।',
+    highlights: [
+      'शुद्ध पंचांग आधारित नींव एवं शिलान्यास मुहूर्त',
+      'भूमि पूजन, ईशान कोण व नाग-कलश स्थापना',
+      'निर्बाध निर्माण व दीर्घकालिक समृद्धि संकल्प',
+    ],
+  },
+  {
     id: 'shanti-path',
-    number: '04.',
+    number: '06.',
     title: 'नवग्रह शांति, पितृ दोष एवं शांति पाठ',
     shortTitle: 'शांति पाठ',
-    price: 1100,
+    price: 2100,
     duration: 'शास्त्रोक्त अनुष्ठान',
     category: 'दोष निवारण व ग्रह शांति',
     iconKey: 'shanti',
@@ -213,10 +250,10 @@ export const SERVICES: AstrologyService[] = [
   },
   {
     id: 'satyanarayan-katha',
-    number: '05.',
+    number: '07.',
     title: 'श्री सत्यनारायण भगवान की कथा',
     shortTitle: 'सत्यनारायण कथा',
-    price: 751,
+    price: 2100,
     duration: '1.5–2 घंटे',
     category: 'मांगलिक कथा एवं पूजन',
     iconKey: 'katha',
@@ -230,10 +267,10 @@ export const SERVICES: AstrologyService[] = [
   },
   {
     id: 'rudrabhishek',
-    number: '06.',
+    number: '08.',
     title: 'भगवान शिव का रुद्राभिषेक',
     shortTitle: 'रुद्राभिषेक',
-    price: 1100,
+    price: 2100,
     duration: '2 घंटे',
     category: 'शिव आराधना एवं अनुष्ठान',
     iconKey: 'rudra',
@@ -247,10 +284,10 @@ export const SERVICES: AstrologyService[] = [
   },
   {
     id: 'vastu-dosh-nivaran',
-    number: '07.',
+    number: '09.',
     title: 'वास्तु दोष निवारण एवं धार्मिक उपाय',
     shortTitle: 'वास्तु दोष निवारण',
-    price: 1100,
+    price: 2100,
     duration: '60 मिनट',
     category: 'गृह एवं व्यापार वास्तु',
     iconKey: 'vastu',
@@ -264,19 +301,36 @@ export const SERVICES: AstrologyService[] = [
     image: OFFICE_INFO.vastuImage,
   },
   {
+    id: 'durga-anushthan',
+    number: '10.',
+    title: 'दुर्गा अनुष्ठान एवं श्री दुर्गा सप्तशती पाठ',
+    shortTitle: 'दुर्गा अनुष्ठान',
+    price: 2100,
+    duration: 'शास्त्रोक्त अनुष्ठान',
+    category: 'शक्ति आराधना एवं हवन',
+    iconKey: 'durga',
+    description:
+      'नवरात्रि अथवा विशेष संकल्प हेतु कलश स्थापना, कवच-अर्गला-कीलक सहित श्री दुर्गा सप्तशती पाठ, कन्या पूजन व पूर्णाहुति हवन द्वारा शक्ति कृपा व रक्षा।',
+    highlights: [
+      'विधिपूर्वक कलश स्थापना एवं अखंड ज्योत संकल्प',
+      'शुद्ध मंत्रोच्चार सहित दुर्गा सप्तशती पाठ',
+      'नवार्ण मंत्र जप एवं पूर्णाहुति हवन',
+    ],
+  },
+  {
     id: 'sabhi-puja-paath',
-    number: '08.',
+    number: '11.',
     title: 'सभी प्रकार के वैदिक पूजा-पाठ, नामकरण एवं जन्म कुंडली',
     shortTitle: 'सभी पूजा-पाठ व कुंडली',
-    price: 501,
+    price: 3100,
     duration: '45 मिनट / अनुष्ठान अनुसार',
     category: 'संपूर्ण ज्योतिष व धार्मिक अनुष्ठान',
     iconKey: 'puja',
     description:
-      'संपूर्ण जन्म कुंडली विश्लेषण, शिशु नामकरण संस्कार, मुंडन, भूमि पूजन, नया व्यापार शुभारंभ मुहूर्त तथा सभी प्रकार के पारंपरिक वैदिक पूजा-पाठ एवं हवन।',
+      'संपूर्ण जन्म कुंडली विश्लेषण, शिशु नामकरण संस्कार, मुंडन, नया व्यापार शुभारंभ मुहूर्त तथा सभी प्रकार के पारंपरिक वैदिक पूजा-पाठ एवं हवन।',
     highlights: [
       'संपूर्ण जन्म कुंडली एवं महादशा फलादेश',
-      'नामकरण संस्कार, भूमि पूजन व शुभ मुहूर्त',
+      'नामकरण संस्कार, मुंडन व शुभ मुहूर्त',
       'प्रत्यक्ष, फ़ोन व वीडियो परामर्श उपलब्ध',
     ],
   },

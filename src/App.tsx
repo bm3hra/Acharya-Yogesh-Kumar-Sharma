@@ -17,6 +17,9 @@ import {
   Sun,
   ScrollText,
   QrCode,
+  Gem,
+  Landmark,
+  Flower2,
 } from 'lucide-react';
 import {
   AUSPICIOUS_OCCASIONS,
@@ -107,10 +110,14 @@ function renderServiceIcon(iconKey: AstrologyService['iconKey']) {
   switch (iconKey) {
     case 'kundli':
       return <ScrollText className={iconClass} />;
+    case 'tika':
+      return <Gem className={iconClass} />;
     case 'vivah':
       return <HeartHandshake className={iconClass} />;
     case 'grih':
       return <Home className={iconClass} />;
+    case 'neev':
+      return <Landmark className={iconClass} />;
     case 'shanti':
       return <Sun className={iconClass} />;
     case 'katha':
@@ -119,6 +126,8 @@ function renderServiceIcon(iconKey: AstrologyService['iconKey']) {
       return <Flame className={iconClass} />;
     case 'vastu':
       return <Compass className={iconClass} />;
+    case 'durga':
+      return <Flower2 className={iconClass} />;
     case 'puja':
     default:
       return <Sparkles className={iconClass} />;
@@ -477,10 +486,10 @@ export default function App() {
                   </div>
                   <div>
                     <p className="font-display text-2xl sm:text-3xl text-[#0B1F44] tabular-nums">
-                      8 प्रमुख सेवाएँ
+                      {SERVICES.length} प्रमुख सेवाएँ
                     </p>
                     <p className="text-sm sm:text-base text-[#3A4E73] mt-1">
-                      कुंडली मिलान, विवाह संस्कार, रुद्राभिषेक व अनुष्ठान
+                      कुंडली मिलान, लग्न टीका, गृह प्रवेश, नींव मुहूर्त, दुर्गा अनुष्ठान व रुद्राभिषेक
                     </p>
                   </div>
                   <div>
@@ -519,7 +528,7 @@ export default function App() {
                       id="services-heading"
                       className="font-display text-3xl sm:text-4xl text-[#0B1F44] leading-tight [text-wrap:balance]"
                     >
-                      हमारी 8 प्रमुख वैदिक एवं धार्मिक सेवाएँ
+                      हमारी {SERVICES.length} प्रमुख वैदिक एवं धार्मिक सेवाएँ
                     </h2>
                     <VedicOrnamentDivider />
                   </div>
@@ -830,7 +839,7 @@ export default function App() {
                     onClick={() => scrollToSection('services')}
                     className="hover:text-[#FFD700] transition-colors cursor-pointer"
                   >
-                    प्रमुख 8 वैदिक एवं पूजा सेवाएँ
+                    प्रमुख {SERVICES.length} वैदिक एवं पूजा सेवाएँ
                   </button>
                 </li>
                 <li>

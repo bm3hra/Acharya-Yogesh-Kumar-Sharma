@@ -9,6 +9,7 @@ import {
   Copy,
   Check,
   Loader2,
+  Download,
 } from 'lucide-react';
 import {OFFICE_INFO} from '../data/siteData';
 
@@ -47,43 +48,6 @@ const INDIAN_BANKS = [
   'एक्सिस बैंक (Axis)',
 ];
 
-function buildQrCells(seedText: string): boolean[][] {
-  const size = 21;
-  const grid: boolean[][] = Array.from({length: size}, () => Array(size).fill(false));
-
-  const drawFinder = (r0: number, c0: number) => {
-    for (let r = 0; r < 7; r++) {
-      for (let c = 0; c < 7; c++) {
-        const border = r === 0 || r === 6 || c === 0 || c === 6;
-        const inner = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-        grid[r0 + r][c0 + c] = border || inner;
-      }
-    }
-  };
-
-  drawFinder(0, 0);
-  drawFinder(0, size - 7);
-  drawFinder(size - 7, 0);
-
-  let hash = 2166136261;
-  for (let i = 0; i < seedText.length; i++) {
-    hash ^= seedText.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
-  }
-
-  for (let r = 0; r < size; r++) {
-    for (let c = 0; c < size; c++) {
-      const inFinder =
-        (r < 8 && c < 8) || (r < 8 && c >= size - 8) || (r >= size - 8 && c < 8);
-      if (!inFinder) {
-        hash = Math.imul(hash ^ (r * 31 + c * 17), 16777619);
-        grid[r][c] = Math.abs(hash) % 10 < 5;
-      }
-    }
-  }
-  return grid;
-}
-
 export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
   isOpen,
   payload,
@@ -108,10 +72,8 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
   if (!isOpen || !payload) return null;
 
   const upiUri = `upi://pay?pa=${encodeURIComponent(OFFICE_INFO.upiId)}&pn=${encodeURIComponent(
-    'Jyotish Karyalaya Yogesh Kumar Sharma',
+    'Pandit Yogesh Garg Shastri Ji',
   )}&am=${payload.amount}&cu=INR&tn=${encodeURIComponent(payload.serviceTitle)}`;
-
-  const qrCells = buildQrCells(upiUri);
 
   const handleCopyUpi = () => {
     if (navigator.clipboard) {
@@ -211,20 +173,20 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0D1B45]/75 p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#093275]/80 p-3 sm:p-4 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="payment-modal-title"
     >
-      <div className="relative w-full max-w-2xl bg-[#F8FAFD] text-[#121C3A] rounded-xl border border-[#DCE3F2] overflow-hidden my-auto">
+      <div className="relative w-full max-w-2xl bg-[#FFFEF4] text-[#0B1F44] rounded-xl border-2 border-[#DAA520] overflow-hidden my-auto">
         {/* Top Header */}
-        <div className="bg-[#0D1B45] text-white px-6 py-4 flex items-center justify-between gap-4">
-          <div>
-            <p className="text-xs text-[#E1B941] flex items-center gap-1.5">
-              <Lock className="w-3.5 h-3.5" />
-              256-Bit SSL सुरक्षित भुगतान प्रवेशद्वार
+        <div className="bg-[#093275] text-white px-4 sm:px-6 py-4 border-b-2 border-[#FFD700] flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-xs sm:text-sm text-[#FFD700] flex items-center gap-1.5">
+              <Lock className="w-3.5 h-3.5 shrink-0" />
+              256-Bit SSL सुरक्षित भुगतान प्रणाली
             </p>
-            <h3 id="payment-modal-title" className="font-display text-xl text-white mt-0.5">
+            <h3 id="payment-modal-title" className="font-display text-xl sm:text-2xl text-white mt-0.5">
               ज्योतिष कार्यालय · ऑनलाइन शुल्क भुगतान
             </h3>
           </div>
@@ -233,34 +195,34 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
             onClick={onClose}
             disabled={processing}
             aria-label="भुगतान विंडो बंद करें"
-            className="w-10 h-10 rounded-lg flex items-center justify-center text-[#C8D4F5] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            className="w-10 h-10 rounded-lg flex items-center justify-center text-[#FFFACD] hover:text-[#FFD700] hover:bg-white/10 transition-colors shrink-0 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Order Summary Strip */}
-        <div className="bg-[#EEF2FB] px-6 py-4 border-b border-[#DCE3F2] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="bg-[#FFFACD] px-4 sm:px-6 py-4 border-b border-[#DAA520] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <p className="text-sm font-semibold text-[#121C3A]">{payload.serviceTitle}</p>
-            <p className="text-xs text-[#4A5578] mt-0.5">
+            <p className="text-base font-semibold text-[#0B1F44]">{payload.serviceTitle}</p>
+            <p className="text-sm text-[#3A4E73] mt-0.5">
               {payload.customerName} · {payload.modeLabel} · {payload.date} ({payload.slot})
             </p>
           </div>
           <div className="text-left sm:text-right shrink-0">
-            <p className="text-xs text-[#4A5578]">कुल देय राशि</p>
-            <p className="text-2xl font-bold text-[#1D44B8] font-mono tabular-nums">
+            <p className="text-sm text-[#3A4E73]">कुल देय राशि</p>
+            <p className="text-2xl font-bold text-[#0F52BA] font-mono tabular-nums">
               ₹{payload.amount.toLocaleString('en-IN')}
             </p>
           </div>
         </div>
 
         {/* Payment Method Tabs */}
-        <div className="p-6">
+        <div className="p-4 sm:p-6">
           <div
             role="tablist"
             aria-label="भुगतान माध्यम चुनें"
-            className="grid grid-cols-3 gap-2 p-1 bg-[#EEF2FB] rounded-lg border border-[#DCE3F2] mb-6"
+            className="grid grid-cols-3 gap-1.5 sm:gap-2 p-1 bg-[#FFFACD] rounded-lg border border-[#DAA520] mb-6"
           >
             <button
               type="button"
@@ -270,14 +232,14 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
                 setActiveTab('upi');
                 setError('');
               }}
-              className={`flex items-center justify-center gap-1.5 py-2.5 px-2 text-xs sm:text-sm font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+              className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2.5 px-1.5 sm:px-3 text-xs sm:text-sm font-semibold rounded-md transition-colors text-center cursor-pointer ${
                 activeTab === 'upi'
-                  ? 'bg-white text-[#1D44B8] shadow-xs'
-                  : 'text-[#4A5578] hover:text-[#121C3A]'
+                  ? 'bg-[#0F52BA] text-white shadow-xs'
+                  : 'text-[#0B1F44] hover:text-[#0F52BA]'
               }`}
             >
               <Smartphone className="w-4 h-4 shrink-0" />
-              UPI / QR
+              <span>UPI / QR</span>
             </button>
             <button
               type="button"
@@ -287,14 +249,14 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
                 setActiveTab('card');
                 setError('');
               }}
-              className={`flex items-center justify-center gap-1.5 py-2.5 px-2 text-xs sm:text-sm font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+              className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2.5 px-1.5 sm:px-3 text-xs sm:text-sm font-semibold rounded-md transition-colors text-center cursor-pointer ${
                 activeTab === 'card'
-                  ? 'bg-white text-[#1D44B8] shadow-xs'
-                  : 'text-[#4A5578] hover:text-[#121C3A]'
+                  ? 'bg-[#0F52BA] text-white shadow-xs'
+                  : 'text-[#0B1F44] hover:text-[#0F52BA]'
               }`}
             >
               <CreditCard className="w-4 h-4 shrink-0" />
-              कार्ड भुगतान
+              <span>कार्ड भुगतान</span>
             </button>
             <button
               type="button"
@@ -304,21 +266,21 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
                 setActiveTab('netbanking');
                 setError('');
               }}
-              className={`flex items-center justify-center gap-1.5 py-2.5 px-2 text-xs sm:text-sm font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+              className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2.5 px-1.5 sm:px-3 text-xs sm:text-sm font-semibold rounded-md transition-colors text-center cursor-pointer ${
                 activeTab === 'netbanking'
-                  ? 'bg-white text-[#1D44B8] shadow-xs'
-                  : 'text-[#4A5578] hover:text-[#121C3A]'
+                  ? 'bg-[#0F52BA] text-white shadow-xs'
+                  : 'text-[#0B1F44] hover:text-[#0F52BA]'
               }`}
             >
               <Building2 className="w-4 h-4 shrink-0" />
-              नेट बैंकिंग
+              <span>नेट बैंकिंग</span>
             </button>
           </div>
 
           {error && (
             <div
               role="alert"
-              className="mb-4 text-xs text-[#9B1C1C] bg-[#FEF2F2] border border-[#FECACA] rounded-lg px-3.5 py-2.5"
+              className="mb-4 text-sm text-[#9B1C1C] bg-[#FEF2F2] border border-[#FECACA] rounded-lg px-3.5 py-2.5"
             >
               {error}
             </div>
@@ -327,57 +289,55 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
           {/* TAB 1: UPI / QR */}
           {activeTab === 'upi' && (
             <form onSubmit={handleUpiSubmit} className="space-y-5">
-              <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-center bg-white border border-[#DCE3F2] rounded-lg p-4">
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-center bg-white border border-[#DAA520]/70 rounded-lg p-4">
                 <div className="sm:col-span-5 flex flex-col items-center">
-                  <div className="p-2.5 bg-white border border-[#DCE3F2] rounded-lg">
-                    <svg
-                      viewBox="0 0 21 21"
-                      className="w-32 h-32"
-                      role="img"
-                      aria-label="UPI भुगतान QR कोड"
-                    >
-                      <rect width="21" height="21" fill="#ffffff" />
-                      {qrCells.map((row, rIdx) =>
-                        row.map((filled, cIdx) =>
-                          filled ? (
-                            <rect
-                              key={`${rIdx}-${cIdx}`}
-                              x={cIdx}
-                              y={rIdx}
-                              width="1"
-                              height="1"
-                              fill="#0D1B45"
-                            />
-                          ) : null,
-                        ),
-                      )}
-                    </svg>
+                  <div className="p-2 bg-white border-2 border-[#F0E68C] rounded-xl shadow-xs">
+                    <img
+                      src={OFFICE_INFO.qrImage}
+                      alt={`पंडित योगेश गर्ग शास्त्री जी आधिकारिक PhonePe UPI QR कोड (${OFFICE_INFO.upiId})`}
+                      referrerPolicy="no-referrer"
+                      className="w-44 h-auto max-h-56 object-contain rounded-lg"
+                    />
                   </div>
-                  <span className="text-[11px] text-[#4A5578] mt-2">
-                    PhonePe · Google Pay · Paytm · BHIM
-                  </span>
+                  <div className="mt-2.5 flex flex-wrap items-center justify-center gap-3 text-xs">
+                    <a
+                      href={OFFICE_INFO.qrImage}
+                      download="Pandit-Yogesh-Garg-Shastri-UPI-QR.jpg"
+                      className="inline-flex items-center gap-1 font-semibold text-[#0F52BA] hover:underline"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      QR डाउनलोड
+                    </a>
+                    <span className="text-[#DAA520]">·</span>
+                    <a
+                      href={upiUri}
+                      className="font-semibold text-[#15803D] hover:underline"
+                    >
+                      UPI ऐप में खोलें
+                    </a>
+                  </div>
                 </div>
 
                 <div className="sm:col-span-7 space-y-3">
                   <div>
-                    <p className="text-xs text-[#4A5578]">आधिकारिक कार्यालय UPI आईडी</p>
-                    <div className="mt-1 flex items-center justify-between gap-2 bg-[#F8FAFD] border border-[#DCE3F2] rounded-lg px-3 py-2">
-                      <span className="font-mono text-sm font-medium text-[#121C3A]">
+                    <p className="text-sm text-[#3A4E73]">आधिकारिक कार्यालय UPI आईडी</p>
+                    <div className="mt-1 flex items-center justify-between gap-2 bg-[#FFFEF4] border border-[#DAA520]/70 rounded-lg px-3 py-2.5">
+                      <span className="font-mono text-base font-medium text-[#0B1F44] break-all">
                         {OFFICE_INFO.upiId}
                       </span>
                       <button
                         type="button"
                         onClick={handleCopyUpi}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-[#1D44B8] hover:text-[#4169E1] whitespace-nowrap cursor-pointer"
+                        className="inline-flex items-center gap-1 text-sm font-semibold text-[#0F52BA] hover:text-[#0B3D8F] whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         {copiedUpi ? (
                           <>
-                            <Check className="w-3.5 h-3.5" />
+                            <Check className="w-4 h-4" />
                             कॉपी हुआ
                           </>
                         ) : (
                           <>
-                            <Copy className="w-3.5 h-3.5" />
+                            <Copy className="w-4 h-4" />
                             कॉपी करें
                           </>
                         )}
@@ -386,7 +346,7 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
                   </div>
 
                   <div>
-                    <label htmlFor="payer-upi" className="block text-xs text-[#4A5578] mb-1">
+                    <label htmlFor="payer-upi" className="block text-sm text-[#3A4E73] mb-1">
                       या अपनी UPI आईडी दर्ज करें (वैकल्पिक)
                     </label>
                     <input
@@ -395,7 +355,7 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
                       value={upiId}
                       onChange={(e) => setUpiId(e.target.value)}
                       placeholder="उदा. mobile@ybl या name@okaxis"
-                      className="w-full h-10 px-3 rounded-lg bg-[#F8FAFD] border border-[#DCE3F2] text-sm text-[#121C3A] focus:outline-none focus:border-[#4169E1]"
+                      className="w-full h-11 px-3 rounded-lg bg-[#FFFEF4] border border-[#DAA520]/70 text-base text-[#0B1F44] focus:outline-none focus:border-[#0F52BA]"
                     />
                   </div>
                 </div>
@@ -404,11 +364,11 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
               <button
                 type="submit"
                 disabled={processing}
-                className="w-full h-12 rounded-lg bg-[#4169E1] hover:bg-[#1D44B8] disabled:opacity-60 text-white text-sm font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                className="w-full min-h-[48px] px-4 py-3 rounded-lg bg-[#0F52BA] hover:bg-[#0B3D8F] disabled:opacity-60 text-white border border-[#FFD700]/45 text-base font-semibold flex items-center justify-center gap-2 text-center transition-colors cursor-pointer"
               >
                 {processing ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Loader2 className="w-4 h-4 animate-spin shrink-0" />
                     भुगतान सत्यापित हो रहा है...
                   </>
                 ) : (
@@ -424,7 +384,7 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
               {!otpStage ? (
                 <>
                   <div>
-                    <label htmlFor="card-holder" className="block text-xs text-[#4A5578] mb-1">
+                    <label htmlFor="card-holder" className="block text-sm text-[#3A4E73] mb-1">
                       कार्डधारक का नाम
                     </label>
                     <input
@@ -434,11 +394,11 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
                       value={cardHolder}
                       onChange={(e) => setCardHolder(e.target.value)}
                       placeholder="जैसा कार्ड पर अंकित है"
-                      className="w-full h-11 px-3.5 rounded-lg bg-white border border-[#DCE3F2] text-sm focus:outline-none focus:border-[#4169E1]"
+                      className="w-full h-12 px-3.5 rounded-lg bg-white border border-[#DAA520]/75 text-base focus:outline-none focus:border-[#0F52BA]"
                     />
                   </div>
                   <div>
-                    <label htmlFor="card-num" className="block text-xs text-[#4A5578] mb-1">
+                    <label htmlFor="card-num" className="block text-sm text-[#3A4E73] mb-1">
                       कार्ड नंबर (RuPay / Visa / Mastercard)
                     </label>
                     <input
@@ -449,12 +409,12 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
                       value={cardNumber}
                       onChange={(e) => setCardNumber(formatCardNumber(e.target.value))}
                       placeholder="0000 0000 0000 0000"
-                      className="w-full h-11 px-3.5 rounded-lg bg-white border border-[#DCE3F2] text-sm font-mono tabular-nums focus:outline-none focus:border-[#4169E1]"
+                      className="w-full h-12 px-3.5 rounded-lg bg-white border border-[#DAA520]/75 text-base font-mono tabular-nums focus:outline-none focus:border-[#0F52BA]"
                     />
                   </div>
-                  <div className="grid grid-cols-2 gap-3.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
-                      <label htmlFor="card-exp" className="block text-xs text-[#4A5578] mb-1">
+                      <label htmlFor="card-exp" className="block text-sm text-[#3A4E73] mb-1">
                         समाप्ति तिथि (MM/YY)
                       </label>
                       <input
@@ -465,11 +425,11 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
                         value={cardExpiry}
                         onChange={(e) => setCardExpiry(formatExpiry(e.target.value))}
                         placeholder="08/29"
-                        className="w-full h-11 px-3.5 rounded-lg bg-white border border-[#DCE3F2] text-sm font-mono tabular-nums focus:outline-none focus:border-[#4169E1]"
+                        className="w-full h-12 px-3.5 rounded-lg bg-white border border-[#DAA520]/75 text-base font-mono tabular-nums focus:outline-none focus:border-[#0F52BA]"
                       />
                     </div>
                     <div>
-                      <label htmlFor="card-cvv" className="block text-xs text-[#4A5578] mb-1">
+                      <label htmlFor="card-cvv" className="block text-sm text-[#3A4E73] mb-1">
                         CVV
                       </label>
                       <input
@@ -481,18 +441,18 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
                         value={cardCvv}
                         onChange={(e) => setCardCvv(e.target.value.replace(/\D/g, '').slice(0, 4))}
                         placeholder="•••"
-                        className="w-full h-11 px-3.5 rounded-lg bg-white border border-[#DCE3F2] text-sm font-mono tabular-nums focus:outline-none focus:border-[#4169E1]"
+                        className="w-full h-12 px-3.5 rounded-lg bg-white border border-[#DAA520]/75 text-base font-mono tabular-nums focus:outline-none focus:border-[#0F52BA]"
                       />
                     </div>
                   </div>
                 </>
               ) : (
-                <div className="bg-white border border-[#DCE3F2] rounded-lg p-5 space-y-3">
-                  <p className="text-sm font-medium text-[#121C3A]">3D-Secure बैंक OTP सत्यापन</p>
-                  <p className="text-xs text-[#4A5578] leading-relaxed">
+                <div className="bg-white border border-[#DAA520]/75 rounded-lg p-5 space-y-3">
+                  <p className="text-base font-semibold text-[#0B1F44]">3D-Secure बैंक OTP सत्यापन</p>
+                  <p className="text-sm text-[#3A4E73] leading-relaxed">
                     आपके पंजीकृत मोबाइल नंबर ({payload.customerPhone}) पर भेजा गया 6 अंकों का
                     सत्यापन कोड दर्ज करें। (परीक्षण हेतु कोई भी 6 अंक या{' '}
-                    <span className="font-mono font-semibold text-[#121C3A]">123456</span> दर्ज करें)
+                    <span className="font-mono font-semibold text-[#0B1F44]">123456</span> दर्ज करें)
                   </p>
                   <input
                     type="text"
@@ -501,7 +461,7 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
                     value={otpValue}
                     onChange={(e) => setOtpValue(e.target.value.replace(/\D/g, '').slice(0, 6))}
                     placeholder="6 अंकों का OTP"
-                    className="w-full h-11 px-3.5 rounded-lg bg-[#F8FAFD] border border-[#DCE3F2] text-base tracking-[0.25em] font-mono tabular-nums text-center focus:outline-none focus:border-[#4169E1]"
+                    className="w-full h-12 px-3.5 rounded-lg bg-[#FFFEF4] border border-[#DAA520]/75 text-lg tracking-[0.25em] font-mono tabular-nums text-center focus:outline-none focus:border-[#0F52BA]"
                   />
                 </div>
               )}
@@ -509,11 +469,11 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
               <button
                 type="submit"
                 disabled={processing}
-                className="w-full h-12 rounded-lg bg-[#4169E1] hover:bg-[#1D44B8] disabled:opacity-60 text-white text-sm font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                className="w-full min-h-[48px] px-4 py-3 rounded-lg bg-[#0F52BA] hover:bg-[#0B3D8F] disabled:opacity-60 text-white border border-[#FFD700]/45 text-base font-semibold flex items-center justify-center gap-2 text-center transition-colors cursor-pointer"
               >
                 {processing ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Loader2 className="w-4 h-4 animate-spin shrink-0" />
                     भुगतान प्रक्रिया जारी है...
                   </>
                 ) : otpStage ? (
@@ -534,10 +494,10 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
                     key={bank}
                     type="button"
                     onClick={() => setSelectedBank(bank)}
-                    className={`text-left px-3.5 py-3 rounded-lg border text-xs sm:text-sm transition-colors cursor-pointer ${
+                    className={`text-left px-3.5 py-3 rounded-lg border text-sm sm:text-base transition-colors cursor-pointer ${
                       selectedBank === bank
-                        ? 'bg-[#EEF2FB] border-[#4169E1] text-[#1D44B8] font-medium'
-                        : 'bg-white border-[#DCE3F2] text-[#121C3A] hover:border-[#839DEB]'
+                        ? 'bg-[#FFFACD] border-[#0F52BA] text-[#0F52BA] font-semibold ring-1 ring-[#0F52BA]'
+                        : 'bg-white border-[#F0E68C] text-[#0B1F44] hover:border-[#DAA520]'
                     }`}
                   >
                     {bank}
@@ -547,11 +507,11 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
               <button
                 type="submit"
                 disabled={processing}
-                className="w-full h-12 rounded-lg bg-[#4169E1] hover:bg-[#1D44B8] disabled:opacity-60 text-white text-sm font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                className="w-full min-h-[48px] px-4 py-3 rounded-lg bg-[#0F52BA] hover:bg-[#0B3D8F] disabled:opacity-60 text-white border border-[#FFD700]/45 text-base font-semibold flex items-center justify-center gap-2 text-center leading-snug transition-colors cursor-pointer"
               >
                 {processing ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Loader2 className="w-4 h-4 animate-spin shrink-0" />
                     बैंक से संपर्क किया जा रहा है...
                   </>
                 ) : (
@@ -562,9 +522,9 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
           )}
 
           {/* Security Footer */}
-          <div className="mt-5 pt-4 border-t border-[#DCE3F2] flex flex-wrap items-center justify-between gap-2 text-xs text-[#4A5578]">
+          <div className="mt-5 pt-4 border-t border-[#F0E68C] flex flex-wrap items-center justify-between gap-2 text-sm text-[#3A4E73]">
             <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4 text-[#1D44B8]" />
+              <ShieldCheck className="w-4 h-4 text-[#0F52BA] shrink-0" />
               PCI-DSS सुरक्षित मानक · कोई भी कार्ड विवरण सहेजा नहीं जाता
             </span>
             <span>सहायता: {OFFICE_INFO.phoneDisplay}</span>

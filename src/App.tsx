@@ -8,8 +8,22 @@ import {
   X,
   MessageCircle,
   ExternalLink,
+  HeartHandshake,
+  Home,
+  Flame,
+  BookOpen,
+  Compass,
+  Sparkles,
+  Sun,
+  ScrollText,
+  QrCode,
 } from 'lucide-react';
-import {OFFICE_INFO, SERVICES} from './data/siteData';
+import {
+  AUSPICIOUS_OCCASIONS,
+  AstrologyService,
+  OFFICE_INFO,
+  SERVICES,
+} from './data/siteData';
 import {KundliGenerator} from './components/KundliGenerator';
 import {
   ConsultationBooking,
@@ -18,6 +32,8 @@ import {
 import {TestimonialsSection} from './components/TestimonialsSection';
 import {LiveChatSupport} from './components/LiveChatSupport';
 import {OfficeLocationMap} from './components/OfficeLocationMap';
+import {PhotosGallery} from './components/PhotosGallery';
+import {PaymentAndQueryPage} from './components/PaymentAndQueryPage';
 
 interface ResilientImageProps {
   src: string;
@@ -39,22 +55,22 @@ const ResilientImage: React.FC<ResilientImageProps> = ({
   if (failed) {
     return (
       <div
-        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#EEF2FB] to-[#DCE3F2] text-[#4A5578] p-6 text-center ${className}`}
+        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#FFFACD] to-[#F0E68C] text-[#0B1F44] p-6 text-center ${className}`}
       >
         <svg
           viewBox="0 0 64 64"
-          className="w-12 h-12 text-[#1D44B8]/70 mb-3"
+          className="w-12 h-12 text-[#0F52BA] mb-3"
           fill="none"
           stroke="currentColor"
           strokeWidth="1.5"
           aria-hidden="true"
         >
-          <rect x="6" y="6" width="52" height="52" />
-          <polygon points="32,6 58,32 32,58 6,32" />
-          <line x1="6" y1="6" x2="58" y2="58" />
-          <line x1="58" y1="6" x2="6" y2="58" />
+          <rect x="6" y="6" width="52" height="52" stroke="#0F52BA" />
+          <polygon points="32,6 58,32 32,58 6,32" stroke="#DAA520" />
+          <line x1="6" y1="6" x2="58" y2="58" stroke="#0F52BA" />
+          <line x1="58" y1="6" x2="6" y2="58" stroke="#0F52BA" />
         </svg>
-        <span className="font-display text-base text-[#121C3A]">{fallbackTitle}</span>
+        <span className="font-display text-base text-[#0B1F44]">{fallbackTitle}</span>
       </div>
     );
   }
@@ -72,7 +88,48 @@ const ResilientImage: React.FC<ResilientImageProps> = ({
   );
 };
 
+const VedicOrnamentDivider: React.FC<{align?: 'left' | 'center'}> = ({align = 'left'}) => (
+  <div
+    aria-hidden="true"
+    className={`flex items-center gap-2 mt-3 ${align === 'center' ? 'justify-center' : 'justify-start'}`}
+  >
+    <span className="h-[2px] w-10 bg-[#0F52BA] rounded-full" />
+    <svg viewBox="0 0 24 24" className="w-4 h-4 text-[#DAA520] shrink-0" fill="currentColor">
+      <polygon points="12,2 16,12 12,22 8,12" />
+      <polygon points="2,12 12,8 22,12 12,16" opacity="0.65" />
+    </svg>
+    <span className="h-[2px] w-16 bg-gradient-to-r from-[#DAA520] via-[#FFD700] to-transparent rounded-full" />
+  </div>
+);
+
+function renderServiceIcon(iconKey: AstrologyService['iconKey']) {
+  const iconClass = 'w-5 h-5 text-[#0F52BA]';
+  switch (iconKey) {
+    case 'kundli':
+      return <ScrollText className={iconClass} />;
+    case 'vivah':
+      return <HeartHandshake className={iconClass} />;
+    case 'grih':
+      return <Home className={iconClass} />;
+    case 'shanti':
+      return <Sun className={iconClass} />;
+    case 'katha':
+      return <BookOpen className={iconClass} />;
+    case 'rudra':
+      return <Flame className={iconClass} />;
+    case 'vastu':
+      return <Compass className={iconClass} />;
+    case 'puja':
+    default:
+      return <Sparkles className={iconClass} />;
+  }
+}
+
 export default function App() {
+  const [activePage, setActivePage] = useState<'home' | 'payment-query'>(() =>
+    window.location.hash.startsWith('#/payment-query') ? 'payment-query' : 'home',
+  );
+  const [paymentPageServiceId, setPaymentPageServiceId] = useState<string>(SERVICES[0].id);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [bookingPrefill, setBookingPrefill] = useState<PrefillBookingData | null>(null);
 
@@ -88,11 +145,52 @@ export default function App() {
     link.href = canonicalHref;
   }, []);
 
-  const scrollToSection = (sectionId: string) => {
+  // Keep page route synchronized with URL hash for browser back/forward support
+  useEffect(() => {
+    const handleHashChange = () => {
+      if (window.location.hash.startsWith('#/payment-query')) {
+        setActivePage('payment-query');
+      } else {
+        setActivePage('home');
+      }
+    };
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
+
+  const openPaymentQueryPage = (serviceId?: string) => {
     setMobileMenuOpen(false);
-    const el = document.getElementById(sectionId);
-    if (el) {
-      el.scrollIntoView({behavior: 'smooth'});
+    if (serviceId) {
+      setPaymentPageServiceId(serviceId);
+    }
+    setActivePage('payment-query');
+    if (window.location.hash !== '#/payment-query') {
+      window.history.pushState(null, '', '#/payment-query');
+    }
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  };
+
+  const scrollToSection = (sectionId?: string) => {
+    setMobileMenuOpen(false);
+    const wasSubpage = activePage !== 'home';
+    if (wasSubpage) {
+      setActivePage('home');
+      window.history.pushState(null, '', sectionId ? `#${sectionId}` : '#top');
+    }
+    if (!sectionId || sectionId === 'top') {
+      window.scrollTo({top: 0, behavior: 'smooth'});
+      return;
+    }
+    const doScroll = () => {
+      const el = document.getElementById(sectionId);
+      if (el) {
+        el.scrollIntoView({behavior: 'smooth'});
+      }
+    };
+    if (wasSubpage) {
+      window.setTimeout(doScroll, 60);
+    } else {
+      doScroll();
     }
   };
 
@@ -108,74 +206,85 @@ export default function App() {
     birthPlace: string;
   }) => {
     setBookingPrefill({
-      serviceId: 'janma-kundli',
+      serviceId: 'sabhi-puja-paath',
       ...details,
     });
     scrollToSection('booking');
   };
 
-  const featuredService = SERVICES[0];
-  const secondaryVisualServices = SERVICES.slice(1, 3);
-  const additionalServices = SERVICES.slice(3);
-
   const mapsQueryUrl = OFFICE_INFO.googleMapsUrl;
 
   return (
-    <div className="min-h-screen bg-[#F8FAFD] text-[#121C3A] flex flex-col">
-      {/* Strict 3-Zone Top Navigation Bar (Height 64px for <15% mobile sticky cap) */}
-      <header className="sticky top-0 z-30 h-16 bg-[#F8FAFD]/95 backdrop-blur-sm border-b border-[#DCE3F2] no-print">
-        <div className="max-w-[1200px] h-full mx-auto px-5 sm:px-8 flex items-center justify-between gap-8">
+    <div className="min-h-screen bg-[#FFFEF4] text-[#0B1F44] flex flex-col">
+      {/* Strict 3-Zone Top Navigation Bar with Sapphire-Gold Accent Line */}
+      <header className="sticky top-0 z-30 bg-[#FFFEF4]/95 backdrop-blur-sm border-b-2 border-[#DAA520]/70 no-print">
+        <div
+          aria-hidden="true"
+          className="h-1 w-full bg-gradient-to-r from-[#0F52BA] via-[#FFD700] to-[#0F52BA]"
+        />
+        <div className="max-w-[1260px] h-16 sm:h-[68px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 lg:gap-8">
           {/* Zone 1: Single-line Brand Wordmark */}
-          <a
-            href="#top"
-            className="font-display text-xl sm:text-2xl text-[#1D44B8] tracking-tight whitespace-nowrap shrink-0"
+          <button
+            type="button"
+            onClick={() => scrollToSection('top')}
+            className="font-display text-xl sm:text-2xl text-[#0F52BA] tracking-tight whitespace-nowrap shrink-0 cursor-pointer"
           >
             {OFFICE_INFO.brandName}
-          </a>
+          </button>
 
           {/* Zone 2: 5 Concise Single-Line Navigation Links */}
           <nav
             aria-label="मुख्य नेविगेशन"
-            className="hidden lg:flex items-center gap-7 text-sm font-medium text-[#4A5578]"
+            className="hidden lg:flex items-center gap-6 text-base font-medium text-[#3A4E73]"
           >
-            <a
-              href="#services"
-              className="hover:text-[#1D44B8] transition-colors whitespace-nowrap shrink-0"
+            <button
+              type="button"
+              onClick={() => scrollToSection('services')}
+              className="hover:text-[#0F52BA] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               सेवाएँ
-            </a>
-            <a
-              href="#kundli"
-              className="hover:text-[#1D44B8] transition-colors whitespace-nowrap shrink-0"
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToSection('photos')}
+              className="hover:text-[#0F52BA] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              फ़ोटो गैलरी
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToSection('kundli')}
+              className="hover:text-[#0F52BA] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               कुंडली निर्माण
-            </a>
-            <a
-              href="#testimonials"
-              className="hover:text-[#1D44B8] transition-colors whitespace-nowrap shrink-0"
+            </button>
+            <button
+              type="button"
+              onClick={() => openPaymentQueryPage()}
+              className={`inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                activePage === 'payment-query'
+                  ? 'text-[#0F52BA] font-semibold underline underline-offset-8 decoration-[#DAA520] decoration-2'
+                  : 'hover:text-[#0F52BA]'
+              }`}
             >
-              यजमान अनुभव
-            </a>
-            <a
-              href="#booking"
-              className="hover:text-[#1D44B8] transition-colors whitespace-nowrap shrink-0"
-            >
-              परामर्श बुकिंग
-            </a>
-            <a
-              href="#contact"
-              className="hover:text-[#1D44B8] transition-colors whitespace-nowrap shrink-0"
+              <QrCode className="w-4 h-4 text-[#DAA520]" />
+              भुगतान व प्रश्न
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToSection('contact')}
+              className="hover:text-[#0F52BA] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               संपर्क
-            </a>
+            </button>
           </nav>
 
           {/* Zone 3: Single Primary Action + Mobile Drawer Toggle */}
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
             <button
               type="button"
               onClick={() => scrollToSection('booking')}
-              className="hidden sm:inline-flex items-center justify-center px-4 py-2 rounded-lg bg-[#4169E1] hover:bg-[#1D44B8] text-white text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="hidden sm:inline-flex items-center justify-center px-4 sm:px-5 py-2.5 rounded-lg bg-[#0F52BA] hover:bg-[#0B3D8F] text-white border border-[#FFD700]/45 text-sm sm:text-base font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               परामर्श बुक करें
             </button>
@@ -184,7 +293,7 @@ export default function App() {
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-label={mobileMenuOpen ? 'मेनू बंद करें' : 'मेनू खोलें'}
               aria-expanded={mobileMenuOpen}
-              className="lg:hidden w-11 h-11 rounded-lg border border-[#DCE3F2] flex items-center justify-center text-[#121C3A] hover:bg-[#EEF2FB] transition-colors cursor-pointer"
+              className="lg:hidden w-11 h-11 rounded-lg border border-[#DAA520] bg-[#FFFACD] flex items-center justify-center text-[#0F52BA] hover:bg-[#F0E68C] transition-colors cursor-pointer"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -195,29 +304,42 @@ export default function App() {
         {mobileMenuOpen && (
           <nav
             aria-label="मोबाइल नेविगेशन"
-            className="lg:hidden bg-[#F8FAFD] border-b border-[#DCE3F2] px-5 py-4 space-y-1 shadow-md"
+            className="lg:hidden bg-[#FFFEF4] border-b-2 border-[#DAA520] px-4 sm:px-6 py-4 space-y-1 shadow-lg max-h-[calc(100vh-4.5rem)] overflow-y-auto"
           >
             {[
-              {id: 'services', label: 'ज्योतिष सेवाएँ एवं शुल्क'},
+              {id: 'services', label: 'प्रमुख ज्योतिष एवं पूजा सेवाएँ'},
+              {id: 'photos', label: 'फ़ोटो एवं सम्मान गैलरी'},
               {id: 'kundli', label: 'निःशुल्क कुंडली निर्माण'},
+              {id: 'booking', label: 'ऑनलाइन परामर्श एवं पूजा बुकिंग'},
               {id: 'testimonials', label: 'यजमान अनुभव'},
-              {id: 'booking', label: 'ऑनलाइन परामर्श बुकिंग'},
               {id: 'contact', label: 'कार्यालय पता एवं मानचित्र'},
             ].map((item) => (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => scrollToSection(item.id)}
-                className="w-full text-left px-3 py-3 rounded-lg text-sm font-medium text-[#121C3A] hover:bg-[#EEF2FB] transition-colors cursor-pointer"
+                className="w-full text-left px-3.5 py-3 rounded-lg text-base font-medium text-[#0B1F44] hover:bg-[#FFFACD] transition-colors cursor-pointer"
               >
                 {item.label}
               </button>
             ))}
+            <button
+              type="button"
+              onClick={() => openPaymentQueryPage()}
+              className={`w-full text-left px-3.5 py-3 rounded-lg text-base font-semibold flex items-center gap-2 border transition-colors cursor-pointer ${
+                activePage === 'payment-query'
+                  ? 'bg-[#0F52BA] text-white border-[#0F52BA]'
+                  : 'bg-[#FFFACD] text-[#8A650B] border-[#DAA520] hover:bg-[#F0E68C]'
+              }`}
+            >
+              <QrCode className="w-4 h-4 shrink-0" />
+              QR भुगतान एवं प्रश्न पेज (अलग पृष्ठ)
+            </button>
             <div className="pt-2">
               <button
                 type="button"
                 onClick={() => scrollToSection('booking')}
-                className="w-full py-3 rounded-lg bg-[#4169E1] hover:bg-[#1D44B8] text-white text-sm font-medium cursor-pointer"
+                className="w-full py-3.5 rounded-lg bg-[#0F52BA] hover:bg-[#0B3D8F] text-white border border-[#FFD700]/45 text-base font-medium cursor-pointer"
               >
                 परामर्श बुक करें
               </button>
@@ -227,491 +349,567 @@ export default function App() {
       </header>
 
       <main id="top" className="flex-1">
-        {/* HERO SECTION */}
-        <section className="pt-10 pb-16 lg:pt-14 lg:pb-20">
-          <div className="max-w-[1200px] mx-auto px-5 sm:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
-              {/* Left Narrative Column */}
-              <div className="lg:col-span-6 flex flex-col justify-center py-2 lg:py-6">
-                <p className="text-sm font-medium text-[#8C6D11] mb-3">
-                  ग्राम बस्सी नागा, तहसील जोबनेर, जयपुर (राजस्थान) · वैदिक ज्योतिष परंपरा
-                </p>
-
-                <h1 className="font-display text-[clamp(2.25rem,4vw,3.5rem)] leading-[1.18] text-[#121C3A] [text-wrap:balance]">
-                  शास्त्रसम्मत वैदिक ज्योतिष एवं सटीक कुंडली मार्गदर्शन
-                </h1>
-
-                <p className="mt-5 text-base sm:text-[17px] text-[#4A5578] leading-relaxed max-w-xl">
-                  <strong className="font-semibold text-[#121C3A]">
-                    {OFFICE_INFO.acharyaName}
-                  </strong>{' '}
-                  के सान्निध्य में जन्म कुंडली विश्लेषण, अष्टकूट विवाह मिलान, वास्तु शास्त्र,
-                  ग्रह शांति एवं शुभ मुहूर्त हेतु पारंपरिक एवं विश्वसनीय परामर्श।
-                </p>
-
-                <div className="mt-8 flex flex-wrap items-center gap-5">
-                  <button
-                    type="button"
-                    onClick={() => scrollToSection('booking')}
-                    className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-[#4169E1] hover:bg-[#1D44B8] text-white text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    परामर्श समय निश्चित करें
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => scrollToSection('kundli')}
-                    className="inline-flex items-center gap-1.5 text-sm font-medium text-[#1D44B8] hover:text-[#121C3A] underline underline-offset-4 decoration-[#E1B941] hover:decoration-[#1D44B8] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    निःशुल्क जन्म कुंडली देखें
-                  </button>
-                </div>
-
-                {/* Direct Trust / Contact Metadata Line (Zero Pills) */}
-                <div className="mt-8 pt-6 border-t border-[#DCE3F2] flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[#4A5578]">
-                  <a
-                    href={`tel:+91${OFFICE_INFO.phoneRaw}`}
-                    className="inline-flex items-center gap-1.5 font-medium text-[#121C3A] hover:text-[#1D44B8] font-mono tabular-nums"
-                  >
-                    <Phone className="w-4 h-4 text-[#B8921D]" />
-                    {OFFICE_INFO.phoneDisplay}
-                  </a>
-                  <span aria-hidden="true" className="text-[#839DEB]">
-                    ·
-                  </span>
-                  <span>प्रत्यक्ष कार्यालय भेंट, फ़ोन एवं वीडियो कॉल उपलब्ध</span>
-                </div>
-              </div>
-
-              {/* Right Full-Height Editorial Media Carrier */}
-              <div className="lg:col-span-6">
-                <div className="relative h-full min-h-[300px] sm:min-h-[380px] rounded-xl overflow-hidden border border-[#DCE3F2] bg-[#EEF2FB]">
-                  <ResilientImage
-                    src={OFFICE_INFO.heroImage}
-                    alt="वैदिक ज्योतिष कार्यालय जयपुर — पीतल का खगोल यंत्र, पारंपरिक पंचांग एवं दीपक"
-                    fallbackTitle="ज्योतिष कार्यालय — जयपुर वैदिक परंपरा"
-                    eager
-                    className="w-full h-full object-cover lg:absolute lg:inset-0"
-                  />
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0D1B45]/92 via-[#0D1B45]/55 to-transparent p-5 sm:p-6">
-                    <p className="text-xs text-[#EBD183]">
-                      आचार्य योगेश कुमार शर्मा · पिन कोड 303706
+        {activePage === 'payment-query' ? (
+          <PaymentAndQueryPage
+            initialServiceId={paymentPageServiceId}
+            onBackHome={() => scrollToSection('top')}
+          />
+        ) : (
+          <>
+            {/* HERO SECTION */}
+            <section className="relative pt-8 pb-14 sm:pt-10 sm:pb-16 lg:pt-14 lg:pb-20 bg-gradient-to-b from-[#FFFACD]/75 via-[#FFFEF4] to-[#FFFEF4]">
+              <div className="max-w-[1260px] mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+                  {/* Left Narrative Column */}
+                  <div className="lg:col-span-7 flex flex-col justify-center py-1 lg:py-2">
+                    <p className="text-base font-semibold text-[#8A650B] mb-2">
+                      {OFFICE_INFO.invocation} · {OFFICE_INFO.motto}
                     </p>
-                    <p className="font-display text-lg text-white mt-0.5">
-                      बृहत पाराशर होरा शास्त्र एवं शुद्ध जयपुर पंचांग आधारित फलादेश
+
+                    <h1 className="font-display text-[clamp(2.25rem,4.8vw,3.75rem)] leading-[1.16] text-[#0B1F44] [text-wrap:balance]">
+                      {OFFICE_INFO.acharyaName}
+                    </h1>
+
+                    <VedicOrnamentDivider />
+
+                    <p className="mt-3 text-lg sm:text-xl font-semibold text-[#0F52BA]">
+                      ज्योतिष · पूजा · धार्मिक अनुष्ठान ({OFFICE_INFO.subMotto})
                     </p>
-                  </div>
-                </div>
-              </div>
-            </div>
 
-            {/* Full-Width 4-Column Verifiable Facts Strip */}
-            <div className="mt-10 pt-8 border-t border-[#DCE3F2] grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
-              <div>
-                <p className="font-display text-2xl sm:text-3xl text-[#1D44B8] tabular-nums">
-                  18+ वर्ष
-                </p>
-                <p className="text-xs sm:text-sm text-[#4A5578] mt-1">
-                  वैदिक ज्योतिष, पंचांग एवं वास्तु अध्ययन अनुभव
-                </p>
-              </div>
-              <div>
-                <p className="font-display text-2xl sm:text-3xl text-[#121C3A] tabular-nums">
-                  12,000+
-                </p>
-                <p className="text-xs sm:text-sm text-[#4A5578] mt-1">
-                  जन्म कुंडली, विवाह मिलान एवं वास्तु परामर्श
-                </p>
-              </div>
-              <div>
-                <p className="font-display text-2xl sm:text-3xl text-[#121C3A]">
-                  शास्त्रोक्त विधि
-                </p>
-                <p className="text-xs sm:text-sm text-[#4A5578] mt-1">
-                  भयमुक्त, सरल एवं व्यावहारिक वैदिक उपाय
-                </p>
-              </div>
-              <div>
-                <p className="font-display text-2xl sm:text-3xl text-[#121C3A]">
-                  ऑनलाइन व प्रत्यक्ष
-                </p>
-                <p className="text-xs sm:text-sm text-[#4A5578] mt-1">
-                  बस्सी नागा कार्यालय, फ़ोन एवं वीडियो संवाद
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* SERVICES ASYMMETRIC BENTO SECTION */}
-        <section
-          id="services"
-          aria-labelledby="services-heading"
-          className="py-20 lg:py-24 bg-[#EEF2FB] border-t border-[#DCE3F2]"
-        >
-          <div className="max-w-[1200px] mx-auto px-5 sm:px-8">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
-              <div className="max-w-2xl">
-                <p className="text-sm font-medium text-[#8C6D11] mb-2">
-                  पारदर्शी दक्षिणा शुल्क · पूर्व निर्धारित समय
-                </p>
-                <h2
-                  id="services-heading"
-                  className="font-display text-3xl sm:text-4xl text-[#121C3A] leading-tight [text-wrap:balance]"
-                >
-                  प्रमुख वैदिक ज्योतिष एवं वास्तु सेवाएँ
-                </h2>
-              </div>
-              <p className="text-sm text-[#4A5578] max-w-sm">
-                प्रत्येक परामर्श में आपकी कुंडली का व्यक्तिगत अध्ययन और लिखित अथवा मौखिक स्पष्ट
-                समाधान सम्मिलित है।
-              </p>
-            </div>
-
-            {/* Asymmetric Bento Row 1: Featured Wide Service + 2 Visual Services */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
-              {/* Featured Service 01 (Wide) */}
-              <article className="lg:col-span-12 bg-white border border-[#DCE3F2] rounded-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
-                <div className="lg:col-span-5 min-h-[240px] relative bg-[#DCE3F2]">
-                  <ResilientImage
-                    src={featuredService.image || OFFICE_INFO.officeImage}
-                    alt="आचार्य योगेश कुमार शर्मा का पारंपरिक जयपुर ज्योतिष कार्यालय"
-                    fallbackTitle={featuredService.title}
-                    className="w-full h-full object-cover lg:absolute lg:inset-0"
-                  />
-                </div>
-                <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between">
-                  <div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-[#8C6D11] mb-2">
-                      <span>
-                        {featuredService.number} {featuredService.category} ·{' '}
-                        {featuredService.duration}
-                      </span>
-                      <span className="font-mono text-lg font-bold text-[#1D44B8] tabular-nums">
-                        ₹{featuredService.price}
-                      </span>
-                    </div>
-                    <h3 className="font-display text-2xl sm:text-3xl text-[#121C3A]">
-                      {featuredService.title}
-                    </h3>
-                    <p className="mt-3 text-sm sm:text-base text-[#4A5578] leading-relaxed">
-                      {featuredService.description}
+                    <p className="mt-4 text-base sm:text-lg text-[#3A4E73] leading-relaxed max-w-2xl">
+                      ग्राम बस्सी नागा, कालवाड़, तहसील जोबनेर, जिला जयपुर (राजस्थान) से आपके सभी
+                      धार्मिक एवं मांगलिक कार्यों — कुंडली मिलान, विवाह संस्कार, गृह प्रवेश, नवग्रह
+                      शांति पाठ, श्री सत्यनारायण कथा, रुद्राभिषेक एवं वास्तु दोष निवारण हेतु शुद्ध
+                      वैदिक परंपरा के अनुसार विश्वसनीय सेवाएँ।
                     </p>
-                    <ul className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-[#121C3A] pt-4 border-t border-[#EEF2FB]">
-                      {featuredService.highlights.map((h) => (
-                        <li key={h} className="leading-relaxed">
-                          • {h}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
 
-                  <div className="mt-6 pt-4 border-t border-[#DCE3F2] flex items-center justify-between gap-4">
-                    <span className="text-xs text-[#4A5578]">
-                      कार्यालय भेंट · फ़ोन · वीडियो कॉल
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => handleSelectServiceForBooking(featuredService.id)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#4169E1] hover:bg-[#1D44B8] text-white text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                    >
-                      यह सेवा बुक करें
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-              </article>
+                    <div className="mt-7 sm:mt-8 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3.5 sm:gap-4">
+                      <button
+                        type="button"
+                        onClick={() => scrollToSection('booking')}
+                        className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-[#0F52BA] hover:bg-[#0B3D8F] text-white border border-[#FFD700]/50 text-base font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      >
+                        परामर्श एवं पूजा बुक करें
+                        <ArrowRight className="w-4 h-4 text-[#FFD700]" />
+                      </button>
 
-              {/* Visual Services 02 & 03 */}
-              {secondaryVisualServices.map((svc) => (
-                <article
-                  key={svc.id}
-                  className="lg:col-span-6 bg-white border border-[#DCE3F2] rounded-xl overflow-hidden flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="aspect-[16/9] bg-[#EEF2FB] overflow-hidden border-b border-[#DCE3F2]">
-                      <ResilientImage
-                        src={svc.image || OFFICE_INFO.vastuImage}
-                        alt={svc.title}
-                        fallbackTitle={svc.title}
-                        className="w-full h-full object-cover"
-                      />
+                      <button
+                        type="button"
+                        onClick={() => openPaymentQueryPage()}
+                        className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-lg border-2 border-[#DAA520] bg-[#FFFACD] hover:bg-[#F0E68C] text-[#0B1F44] text-base font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      >
+                        <QrCode className="w-4 h-4 text-[#0F52BA]" />
+                        QR भुगतान व प्रश्न पेज
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => scrollToSection('kundli')}
+                        className="inline-flex items-center justify-center gap-1.5 py-2 text-base font-semibold text-[#0F52BA] hover:text-[#0B1F44] underline underline-offset-4 decoration-[#DAA520] hover:decoration-[#0F52BA] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      >
+                        निःशुल्क जन्म कुंडली देखें
+                      </button>
                     </div>
-                    <div className="p-6">
-                      <div className="flex items-center justify-between gap-2 text-xs font-medium text-[#8C6D11] mb-2">
-                        <span>
-                          {svc.number} {svc.category} · {svc.duration}
-                        </span>
-                        <span className="font-mono text-lg font-bold text-[#1D44B8] tabular-nums">
-                          ₹{svc.price.toLocaleString('en-IN')}
-                        </span>
-                      </div>
-                      <h3 className="font-display text-2xl text-[#121C3A]">{svc.title}</h3>
-                      <p className="mt-2.5 text-sm text-[#4A5578] leading-relaxed">
-                        {svc.description}
-                      </p>
-                      <ul className="mt-4 space-y-1.5 text-xs text-[#4A5578]">
-                        {svc.highlights.map((h) => (
-                          <li key={h}>• {h}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-                  <div className="px-6 pb-6 pt-3">
-                    <button
-                      type="button"
-                      onClick={() => handleSelectServiceForBooking(svc.id)}
-                      className="inline-flex items-center gap-1.5 text-sm font-medium text-[#1D44B8] hover:text-[#4169E1] transition-colors whitespace-nowrap cursor-pointer"
-                    >
-                      समय बुक करें (₹{svc.price.toLocaleString('en-IN')})
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
-                  </div>
-                </article>
-              ))}
-            </div>
 
-            {/* Editorial Numbered Services 04, 05, 06 */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {additionalServices.map((svc) => (
-                <article
-                  key={svc.id}
-                  className="bg-white border border-[#DCE3F2] rounded-xl p-6 flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 text-xs font-medium text-[#8C6D11] mb-2">
-                      <span>
-                        {svc.number} {svc.duration}
-                      </span>
-                      <span className="font-mono text-base font-bold text-[#1D44B8] tabular-nums">
-                        ₹{svc.price}
-                      </span>
-                    </div>
-                    <h3 className="font-display text-xl text-[#121C3A]">{svc.title}</h3>
-                    <p className="mt-2.5 text-sm text-[#4A5578] leading-relaxed">
-                      {svc.description}
-                    </p>
-                  </div>
-                  <div className="mt-5 pt-4 border-t border-[#EEF2FB]">
-                    <button
-                      type="button"
-                      onClick={() => handleSelectServiceForBooking(svc.id)}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D44B8] hover:text-[#4169E1] transition-colors whitespace-nowrap cursor-pointer"
-                    >
-                      ऑनलाइन बुकिंग करें
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* INTERACTIVE VEDIC KUNDLI GENERATOR */}
-        <KundliGenerator onBookWithDetails={handleBookFromKundli} />
-
-        {/* CONSULTATION BOOKING & SECURE PAYMENT */}
-        <ConsultationBooking prefill={bookingPrefill} />
-
-        {/* CUSTOMER TESTIMONIALS */}
-        <TestimonialsSection />
-
-        {/* OFFICE LOCATION & DIRECT CONTACT */}
-        <section
-          id="contact"
-          aria-labelledby="contact-heading"
-          className="py-20 bg-[#F8FAFD]"
-        >
-          <div className="max-w-[1200px] mx-auto px-5 sm:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-              <div className="lg:col-span-6 space-y-6">
-                <div>
-                  <p className="text-sm font-medium text-[#8C6D11] mb-2">
-                    प्रत्यक्ष भेंट एवं दूरभाष संपर्क
-                  </p>
-                  <h2
-                    id="contact-heading"
-                    className="font-display text-3xl sm:text-4xl text-[#121C3A] leading-tight [text-wrap:balance]"
-                  >
-                    ज्योतिष कार्यालय — बस्सी नागा, जोबनेर
-                  </h2>
-                  <p className="mt-3 text-sm sm:text-base text-[#4A5578] leading-relaxed">
-                    प्रत्यक्ष परामर्श के लिए कृपया कार्यालय पधारने से पूर्व फ़ोन अथवा ऑनलाइन बुकिंग
-                    द्वारा समय अवश्य सुनिश्चित कर लें ताकि आपको प्रतीक्षा न करनी पड़े।
-                  </p>
-                </div>
-
-                <div className="space-y-4 pt-2">
-                  <div className="flex items-start gap-3.5">
-                    <MapPin className="w-5 h-5 text-[#1D44B8] shrink-0 mt-0.5" />
-                    <div>
-                      <p className="text-sm font-semibold text-[#121C3A]">
-                        {OFFICE_INFO.fullTitle}
-                      </p>
-                      <p className="text-sm text-[#4A5578] mt-0.5">
-                        {OFFICE_INFO.addressLine1}
-                        <br />
-                        {OFFICE_INFO.addressLine2}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3.5">
-                    <Phone className="w-5 h-5 text-[#1D44B8] shrink-0 mt-0.5" />
-                    <div>
-                      <p className="text-sm font-semibold text-[#121C3A]">
-                        मोबाइल एवं व्हाट्सएप नंबर
-                      </p>
+                    {/* Direct Trust / Contact Metadata Line */}
+                    <div className="mt-7 pt-6 border-t border-[#F0E68C] flex flex-wrap items-center gap-x-4 gap-y-2.5 text-base text-[#3A4E73]">
                       <a
                         href={`tel:+91${OFFICE_INFO.phoneRaw}`}
-                        className="text-base font-mono font-semibold text-[#1D44B8] hover:underline tabular-nums mt-0.5 inline-block"
+                        className="inline-flex items-center gap-1.5 font-semibold text-[#0B1F44] hover:text-[#0F52BA] font-mono tabular-nums"
                       >
-                        {OFFICE_INFO.phoneIntl}
+                        <Phone className="w-4 h-4 text-[#DAA520]" />
+                        {OFFICE_INFO.phoneDisplay}
+                      </a>
+                      <span aria-hidden="true" className="text-[#DAA520]">
+                        ·
+                      </span>
+                      <a
+                        href={OFFICE_INFO.whatsappLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 font-medium text-[#15803D] hover:underline"
+                      >
+                        <MessageCircle className="w-4 h-4" />
+                        व्हाट्सएप संपर्क
+                      </a>
+                      <span aria-hidden="true" className="text-[#DAA520] hidden sm:inline">
+                        ·
+                      </span>
+                      <span className="w-full sm:w-auto text-sm sm:text-base">
+                        ग्राम बस्सी नागा, कालवाड़, तहसील जोबनेर, जयपुर (303706)
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Right Compact Framed Portrait Card — Full Photo Visible Above Caption */}
+                  <div className="lg:col-span-5 flex justify-center lg:justify-end">
+                    <figure className="w-full max-w-[300px] sm:max-w-[340px] rounded-xl overflow-hidden border-2 border-[#DAA520] bg-[#FFFACD] shadow-sm">
+                      <div className="w-full bg-[#FFFACD] overflow-hidden">
+                        <ResilientImage
+                          src={OFFICE_INFO.panditPortrait}
+                          alt="पंडित योगेश गर्ग शास्त्री जी — श्रीमद्भगवद्गीता एवं पारंपरिक वैदिक वेशभूषा में"
+                          fallbackTitle={OFFICE_INFO.acharyaName}
+                          eager
+                          className="w-full h-auto block object-contain"
+                        />
+                      </div>
+                      <figcaption className="bg-[#093275] px-4 py-3 border-t-2 border-[#FFD700]">
+                        <p className="text-xs sm:text-[13px] text-[#FFD700] leading-snug">
+                          {OFFICE_INFO.legalName} · अंतर्राष्ट्रीय ज्योतिष सम्मेलन सम्मानित
+                        </p>
+                        <p className="font-display text-sm sm:text-base text-[#FFFACD] mt-1 leading-snug">
+                          शुभ कार्य · शुभ मुहूर्त · सफल जीवन — कर्म ही पूजा है
+                        </p>
+                      </figcaption>
+                    </figure>
+                  </div>
+                </div>
+
+                {/* Full-Width 4-Column Verifiable Facts Strip */}
+                <div className="mt-10 pt-8 border-t border-[#DAA520]/50 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
+                  <div>
+                    <p className="font-display text-2xl sm:text-3xl text-[#0F52BA] tabular-nums">
+                      18+ वर्ष
+                    </p>
+                    <p className="text-sm sm:text-base text-[#3A4E73] mt-1">
+                      वैदिक ज्योतिष, कर्मकांड एवं वास्तु परंपरा अनुभव
+                    </p>
+                  </div>
+                  <div>
+                    <p className="font-display text-2xl sm:text-3xl text-[#0B1F44] tabular-nums">
+                      8 प्रमुख सेवाएँ
+                    </p>
+                    <p className="text-sm sm:text-base text-[#3A4E73] mt-1">
+                      कुंडली मिलान, विवाह संस्कार, रुद्राभिषेक व अनुष्ठान
+                    </p>
+                  </div>
+                  <div>
+                    <p className="font-display text-2xl sm:text-3xl text-[#0B1F44]">
+                      शुद्ध वैदिक विधि
+                    </p>
+                    <p className="text-sm sm:text-base text-[#3A4E73] mt-1">
+                      शास्त्रोक्त मंत्रोच्चार एवं पारंपरिक पूजा-पाठ
+                    </p>
+                  </div>
+                  <div>
+                    <p className="font-display text-2xl sm:text-3xl text-[#0B1F44]">
+                      प्रत्यक्ष व ऑनलाइन
+                    </p>
+                    <p className="text-sm sm:text-base text-[#3A4E73] mt-1">
+                      बस्सी नागा (कालवाड़) कार्यालय, गृह अनुष्ठान एवं फ़ोन परामर्श
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* 8 SPECIALIZED VEDIC SERVICES (MATCHING POSTER & PHOTOS) */}
+            <section
+              id="services"
+              aria-labelledby="services-heading"
+              className="py-16 sm:py-20 lg:py-24 bg-[#FFFACD]/70 border-t-2 border-[#F0E68C]"
+            >
+              <div className="max-w-[1260px] mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 sm:mb-12">
+                  <div className="max-w-2xl">
+                    <p className="text-base font-semibold text-[#8A650B] mb-2">
+                      ज्योतिष · पूजा · धार्मिक अनुष्ठान · पारदर्शी दक्षिणा
+                    </p>
+                    <h2
+                      id="services-heading"
+                      className="font-display text-3xl sm:text-4xl text-[#0B1F44] leading-tight [text-wrap:balance]"
+                    >
+                      हमारी 8 प्रमुख वैदिक एवं धार्मिक सेवाएँ
+                    </h2>
+                    <VedicOrnamentDivider />
+                  </div>
+                  <p className="text-base text-[#3A4E73] max-w-md">
+                    आपके सभी धार्मिक एवं मांगलिक कार्यों के लिए वैदिक परंपरा के अनुसार शुद्ध पूजा-पाठ,
+                    हवन एवं ज्योतिष परामर्श।
+                  </p>
+                </div>
+
+                {/* 8 Services Grid with Distinct Icons, Real QR Code & Paid Amount Booking Buttons */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 sm:gap-6">
+                  {SERVICES.map((svc) => (
+                    <article
+                      key={svc.id}
+                      className="bg-white border border-[#DAA520]/65 rounded-xl p-5 sm:p-6 flex flex-col justify-between hover:border-[#0F52BA] transition-colors"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-3 mb-4">
+                          <div
+                            aria-hidden="true"
+                            className="w-11 h-11 rounded-lg bg-[#FFFACD] border border-[#DAA520] flex items-center justify-center shrink-0"
+                          >
+                            {renderServiceIcon(svc.iconKey)}
+                          </div>
+                          <span className="font-mono text-lg font-bold text-[#0F52BA] tabular-nums">
+                            ₹{svc.price.toLocaleString('en-IN')}
+                          </span>
+                        </div>
+
+                        <p className="text-sm font-semibold text-[#8A650B] mb-1">
+                          {svc.number} {svc.duration}
+                        </p>
+                        <h3 className="font-display text-xl sm:text-[1.35rem] text-[#0B1F44] leading-snug">
+                          {svc.title}
+                        </h3>
+                        <p className="mt-2.5 text-sm sm:text-base text-[#3A4E73] leading-relaxed">
+                          {svc.description}
+                        </p>
+
+                        <ul className="mt-4 pt-3.5 border-t border-[#F0E68C] space-y-2 text-sm text-[#3A4E73]">
+                          {svc.highlights.map((h) => (
+                            <li key={h} className="leading-snug">
+                              • {h}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      {/* Direct PhonePe UPI QR Code + Paid Amount Booking Actions */}
+                      <div className="mt-5 pt-4 border-t border-[#F0E68C] space-y-3">
+                        <button
+                          type="button"
+                          onClick={() => openPaymentQueryPage(svc.id)}
+                          className="w-full p-2.5 rounded-lg bg-[#FFFACD] hover:bg-[#F0E68C] border border-[#DAA520] flex items-center gap-3 text-left transition-colors cursor-pointer"
+                        >
+                          <div className="w-14 h-14 rounded-md bg-white border border-[#DAA520]/70 p-0.5 shrink-0 flex items-center justify-center overflow-hidden">
+                            <img
+                              src={OFFICE_INFO.qrImage}
+                              alt={`${svc.title} हेतु PhonePe UPI QR कोड`}
+                              loading="lazy"
+                              className="w-full h-full object-contain"
+                            />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-xs font-semibold text-[#0B1F44] leading-snug">
+                              QR स्कैन / भुगतान — ₹{svc.price.toLocaleString('en-IN')}
+                            </p>
+                            <p className="text-[11px] font-mono text-[#3A4E73] truncate mt-0.5">
+                              {OFFICE_INFO.upiId}
+                            </p>
+                            <p className="text-[11px] font-semibold text-[#0F52BA] mt-0.5">
+                              बड़ा QR देखें व प्रश्न पूछें →
+                            </p>
+                          </div>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => handleSelectServiceForBooking(svc.id)}
+                          className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#0F52BA] hover:bg-[#0B3D8F] text-white border border-[#FFD700]/40 text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer"
+                        >
+                          बुक करें — ₹{svc.price.toLocaleString('en-IN')}
+                          <ArrowRight className="w-4 h-4 text-[#FFD700]" />
+                        </button>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+
+                {/* Auspicious Occasions Guidance Strip */}
+                <div className="mt-10 bg-white border-2 border-[#DAA520]/70 rounded-xl p-5 sm:p-8">
+                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 mb-6 border-b border-[#F0E68C]">
+                    <div>
+                      <p className="text-sm font-semibold text-[#8A650B]">
+                        शुभ कार्य · शुभ मुहूर्त · सफल जीवन
+                      </p>
+                      <h3 className="font-display text-2xl sm:text-3xl text-[#0B1F44] mt-0.5">
+                        आपके हर शुभ अवसर पर धार्मिक मार्गदर्शन
+                      </h3>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => scrollToSection('booking')}
+                      className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#0F52BA] hover:bg-[#0B3D8F] text-white border border-[#FFD700]/45 text-sm sm:text-base font-semibold transition-colors whitespace-nowrap w-full md:w-auto cursor-pointer"
+                    >
+                      शुभ मुहूर्त व पूजा समय लें
+                      <ArrowRight className="w-4 h-4 text-[#FFD700]" />
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+                    {AUSPICIOUS_OCCASIONS.map((item, idx) => (
+                      <div key={item.title} className="space-y-1.5">
+                        <p className="text-sm font-mono font-semibold text-[#8A650B]">
+                          0{idx + 1}.
+                        </p>
+                        <p className="font-semibold text-base text-[#0F52BA]">{item.title}</p>
+                        <p className="text-sm text-[#3A4E73] leading-relaxed">{item.detail}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* PHOTOS & AWARDS GALLERY SECTION */}
+            <PhotosGallery />
+
+            {/* INTERACTIVE VEDIC KUNDLI GENERATOR */}
+            <KundliGenerator onBookWithDetails={handleBookFromKundli} />
+
+            {/* CONSULTATION BOOKING & SECURE PAYMENT */}
+            <ConsultationBooking
+              prefill={bookingPrefill}
+              onOpenPaymentPage={openPaymentQueryPage}
+            />
+
+            {/* CUSTOMER TESTIMONIALS */}
+            <TestimonialsSection />
+
+            {/* OFFICE LOCATION & DIRECT CONTACT */}
+            <section
+              id="contact"
+              aria-labelledby="contact-heading"
+              className="py-16 sm:py-20 bg-[#FFFEF4]"
+            >
+              <div className="max-w-[1260px] mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+                  <div className="lg:col-span-6 space-y-6">
+                    <div>
+                      <p className="text-base font-semibold text-[#8A650B] mb-2">
+                        प्रत्यक्ष भेंट एवं दूरभाष संपर्क
+                      </p>
+                      <h2
+                        id="contact-heading"
+                        className="font-display text-3xl sm:text-4xl text-[#0B1F44] leading-tight [text-wrap:balance]"
+                      >
+                        ज्योतिष कार्यालय — बस्सी नागा, कालवाड़, जोबनेर
+                      </h2>
+                      <VedicOrnamentDivider />
+                      <p className="mt-3 text-base sm:text-lg text-[#3A4E73] leading-relaxed">
+                        प्रत्यक्ष परामर्श अथवा गृह अनुष्ठान बुकिंग के लिए कृपया फ़ोन अथवा ऑनलाइन
+                        बुकिंग द्वारा पूर्व समय अवश्य सुनिश्चित कर लें।
+                      </p>
+                    </div>
+
+                    <div className="space-y-4 pt-2">
+                      <div className="flex items-start gap-3.5">
+                        <MapPin className="w-5 h-5 text-[#0F52BA] shrink-0 mt-1" />
+                        <div>
+                          <p className="text-base font-semibold text-[#0B1F44]">
+                            {OFFICE_INFO.fullTitle} ({OFFICE_INFO.legalName})
+                          </p>
+                          <p className="text-base text-[#3A4E73] mt-0.5 leading-relaxed">
+                            {OFFICE_INFO.addressLine1}
+                            <br />
+                            {OFFICE_INFO.addressLine2}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-start gap-3.5">
+                        <Phone className="w-5 h-5 text-[#0F52BA] shrink-0 mt-1" />
+                        <div>
+                          <p className="text-base font-semibold text-[#0B1F44]">
+                            मोबाइल एवं व्हाट्सएप नंबर
+                          </p>
+                          <a
+                            href={`tel:+91${OFFICE_INFO.phoneRaw}`}
+                            className="text-xl font-mono font-bold text-[#0F52BA] hover:underline tabular-nums mt-0.5 inline-block"
+                          >
+                            {OFFICE_INFO.phoneIntl}
+                          </a>
+                        </div>
+                      </div>
+
+                      <div className="flex items-start gap-3.5">
+                        <Clock className="w-5 h-5 text-[#DAA520] shrink-0 mt-1" />
+                        <div>
+                          <p className="text-base font-semibold text-[#0B1F44]">कार्यालय समय</p>
+                          <p className="text-base text-[#3A4E73] mt-0.5">{OFFICE_INFO.timings}</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 pt-2">
+                      <a
+                        href={`tel:+91${OFFICE_INFO.phoneRaw}`}
+                        className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#0F52BA] hover:bg-[#0B3D8F] text-white border border-[#FFD700]/45 text-base font-medium transition-colors whitespace-nowrap"
+                      >
+                        <Phone className="w-4 h-4 text-[#FFD700]" />
+                        कॉल करें: {OFFICE_INFO.phoneDisplay}
+                      </a>
+                      <a
+                        href={OFFICE_INFO.whatsappLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg border border-[#DAA520] bg-[#FFFACD] hover:bg-[#F0E68C] text-[#0B1F44] text-base font-medium transition-colors whitespace-nowrap"
+                      >
+                        <MessageCircle className="w-4 h-4 text-[#15803D]" />
+                        व्हाट्सएप संदेश भेजें
+                      </a>
+                      <a
+                        href={mapsQueryUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-lg text-base font-semibold text-[#0F52BA] hover:text-[#0B3D8F] transition-colors whitespace-nowrap"
+                      >
+                        मानचित्र दिशा देखें
+                        <ExternalLink className="w-4 h-4" />
                       </a>
                     </div>
                   </div>
 
-                  <div className="flex items-start gap-3.5">
-                    <Clock className="w-5 h-5 text-[#B8921D] shrink-0 mt-0.5" />
-                    <div>
-                      <p className="text-sm font-semibold text-[#121C3A]">कार्यालय समय</p>
-                      <p className="text-sm text-[#4A5578] mt-0.5">{OFFICE_INFO.timings}</p>
+                  <div className="lg:col-span-6">
+                    <div className="bg-[#FFFACD]/75 border-2 border-[#DAA520]/70 rounded-xl p-5 sm:p-8 space-y-5">
+                      <h3 className="font-display text-2xl sm:text-3xl text-[#0B1F44]">
+                        अक्सर पूछे जाने वाले प्रश्न (FAQ)
+                      </h3>
+                      <div className="divide-y divide-[#DAA520]/40 text-base">
+                        <div className="py-4 first:pt-0">
+                          <p className="font-semibold text-[#0B1F44]">
+                            क्या गृह प्रवेश, सत्यनारायण कथा व रुद्राभिषेक घर पर संपन्न कराए जाते हैं?
+                          </p>
+                          <p className="text-[#3A4E73] mt-1.5 text-sm sm:text-base leading-relaxed">
+                            जी हाँ, बस्सी नागा, कालवाड़, जोबनेर, जयपुर एवं आसपास के क्षेत्रों में
+                            यजमान के निवास या प्रतिष्ठान पर संपूर्ण वैदिक विधि व सामग्री सूची सहित सभी
+                            पूजा-पाठ एवं संस्कार संपन्न कराए जाते हैं।
+                          </p>
+                        </div>
+                        <div className="py-4">
+                          <p className="font-semibold text-[#0B1F44]">
+                            क्या जयपुर से बाहर रहने वाले यजमान ऑनलाइन परामर्श ले सकते हैं?
+                          </p>
+                          <p className="text-[#3A4E73] mt-1.5 text-sm sm:text-base leading-relaxed">
+                            अवश्य। देश-विदेश के यजमान ऑनलाइन शुल्क जमा करके फ़ोन अथवा व्हाट्सएप वीडियो
+                            कॉल पर कुंडली मिलान, जन्म कुंडली एवं वास्तु परामर्श प्राप्त करते हैं।
+                          </p>
+                        </div>
+                        <div className="py-4 last:pb-0">
+                          <p className="font-semibold text-[#0B1F44]">
+                            क्या जन्म विवरण और पारिवारिक प्रश्न गोपनीय रखे जाते हैं?
+                          </p>
+                          <p className="text-[#3A4E73] mt-1.5 text-sm sm:text-base leading-relaxed">
+                            यजमान की निजता हमारी परंपरा का मूल धर्म है। आपका संपूर्ण विवरण केवल पंडित
+                            जी के पास पूर्णतः गोपनीय रहता है।
+                          </p>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-3 pt-2">
-                  <a
-                    href={`tel:+91${OFFICE_INFO.phoneRaw}`}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#4169E1] hover:bg-[#1D44B8] text-white text-sm font-medium transition-colors whitespace-nowrap"
-                  >
-                    <Phone className="w-4 h-4" />
-                    कॉल करें: {OFFICE_INFO.phoneDisplay}
-                  </a>
-                  <a
-                    href={OFFICE_INFO.whatsappLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-[#DCE3F2] bg-white hover:bg-[#EEF2FB] text-[#121C3A] text-sm font-medium transition-colors whitespace-nowrap"
-                  >
-                    <MessageCircle className="w-4 h-4 text-[#15803D]" />
-                    व्हाट्सएप संदेश भेजें
-                  </a>
-                  <a
-                    href={mapsQueryUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-sm font-medium text-[#1D44B8] hover:text-[#4169E1] transition-colors whitespace-nowrap"
-                  >
-                    मानचित्र दिशा देखें
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
+                {/* Interactive Office Location Map */}
+                <div className="mt-10 sm:mt-12">
+                  <OfficeLocationMap />
                 </div>
               </div>
-
-              <div className="lg:col-span-6">
-                <div className="bg-[#EEF2FB] border border-[#DCE3F2] rounded-xl p-6 sm:p-8 space-y-5">
-                  <h3 className="font-display text-2xl text-[#121C3A]">
-                    अक्सर पूछे जाने वाले प्रश्न (FAQ)
-                  </h3>
-                  <div className="divide-y divide-[#DCE3F2] text-sm">
-                    <div className="py-3.5 first:pt-0">
-                      <p className="font-semibold text-[#121C3A]">
-                        यदि सटीक जन्म समय ज्ञात न हो तो क्या परामर्श संभव है?
-                      </p>
-                      <p className="text-[#4A5578] mt-1 leading-relaxed">
-                        जी हाँ, प्रश्न कुंडली (ताजिक/होरारी पद्धति) और जीवन की प्रमुख घटनाओं के
-                        आधार पर जन्म समय शोधन (Birth Time Rectification) द्वारा सटीक मार्गदर्शन
-                        किया जाता है।
-                      </p>
-                    </div>
-                    <div className="py-3.5">
-                      <p className="font-semibold text-[#121C3A]">
-                        क्या जयपुर से बाहर रहने वाले यजमान ऑनलाइन परामर्श ले सकते हैं?
-                      </p>
-                      <p className="text-[#4A5578] mt-1 leading-relaxed">
-                        अवश्य। देश-विदेश के यजमान ऑनलाइन शुल्क जमा करके फ़ोन अथवा व्हाट्सएप वीडियो
-                        कॉल पर उसी गुणवत्ता का संपूर्ण परामर्श प्राप्त करते हैं।
-                      </p>
-                    </div>
-                    <div className="py-3.5 last:pb-0">
-                      <p className="font-semibold text-[#121C3A]">
-                        क्या जन्म विवरण और पारिवारिक प्रश्न गोपनीय रखे जाते हैं?
-                      </p>
-                      <p className="text-[#4A5578] mt-1 leading-relaxed">
-                        यजमान की निजता हमारी परंपरा का मूल धर्म है। आपका संपूर्ण विवरण केवल आचार्य
-                        जी के पास पूर्णतः गोपनीय रहता है।
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Interactive Office Location Map */}
-            <div className="mt-12">
-              <OfficeLocationMap />
-            </div>
-          </div>
-        </section>
+            </section>
+          </>
+        )}
       </main>
 
-      {/* QUIET FOOTER */}
-      <footer className="bg-[#0D1B45] text-[#C8D4F5] border-t border-[#223675] py-12 no-print">
-        <div className="max-w-[1200px] mx-auto px-5 sm:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-[#1E3373]">
+      {/* QUIET FOOTER IN SAPPHIRE & GOLD WITH MEHRA FOUNDATION HYPERLINK */}
+      <footer className="bg-[#093275] text-[#F0E68C] border-t-4 border-[#DAA520] py-12 no-print">
+        <div className="max-w-[1260px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-[#DAA520]/35">
             <div className="md:col-span-5">
-              <p className="font-display text-2xl text-white">{OFFICE_INFO.brandName}</p>
-              <p className="text-sm text-[#E1B941] mt-1">{OFFICE_INFO.acharyaName}</p>
-              <p className="text-xs text-[#B5C4EE] mt-3 leading-relaxed max-w-sm">
+              <p className="text-sm text-[#FFD700] mb-1">{OFFICE_INFO.invocation}</p>
+              <p className="font-display text-2xl sm:text-3xl text-white">
+                {OFFICE_INFO.acharyaName}
+              </p>
+              <p className="text-sm text-[#FFD700] mt-1">
+                {OFFICE_INFO.motto} · {OFFICE_INFO.brandName} ({OFFICE_INFO.legalName})
+              </p>
+              <p className="text-sm text-[#FFFACD]/90 mt-3 leading-relaxed max-w-md">
                 {OFFICE_INFO.fullAddress}
                 <br />
-                मोबाइल: <span className="font-mono tabular-nums">{OFFICE_INFO.phoneIntl}</span>
+                मोबाइल: <span className="font-mono tabular-nums text-[#FFD700]">{OFFICE_INFO.phoneIntl}</span>
               </p>
             </div>
 
             <div className="md:col-span-4">
-              <p className="text-xs font-semibold text-white mb-3">त्वरित लिंक</p>
-              <ul className="space-y-2 text-xs">
+              <p className="text-base font-semibold text-white mb-3">त्वरित लिंक</p>
+              <ul className="space-y-2.5 text-sm text-[#FFFACD]/90">
                 <li>
-                  <a href="#services" className="hover:text-[#EBD183] transition-colors">
-                    वैदिक ज्योतिष सेवाएँ एवं शुल्क
-                  </a>
+                  <button
+                    type="button"
+                    onClick={() => scrollToSection('services')}
+                    className="hover:text-[#FFD700] transition-colors cursor-pointer"
+                  >
+                    प्रमुख 8 वैदिक एवं पूजा सेवाएँ
+                  </button>
                 </li>
                 <li>
-                  <a href="#kundli" className="hover:text-[#EBD183] transition-colors">
+                  <button
+                    type="button"
+                    onClick={() => openPaymentQueryPage()}
+                    className="text-[#FFD700] hover:text-white font-medium transition-colors cursor-pointer"
+                  >
+                    QR भुगतान एवं प्रश्न पेज
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => scrollToSection('photos')}
+                    className="hover:text-[#FFD700] transition-colors cursor-pointer"
+                  >
+                    फ़ोटो एवं सम्मान गैलरी
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => scrollToSection('kundli')}
+                    className="hover:text-[#FFD700] transition-colors cursor-pointer"
+                  >
                     निःशुल्क जन्म कुंडली निर्माण
-                  </a>
+                  </button>
                 </li>
                 <li>
-                  <a href="#booking" className="hover:text-[#EBD183] transition-colors">
+                  <button
+                    type="button"
+                    onClick={() => scrollToSection('booking')}
+                    className="hover:text-[#FFD700] transition-colors cursor-pointer"
+                  >
                     ऑनलाइन परामर्श बुकिंग एवं भुगतान
-                  </a>
+                  </button>
                 </li>
                 <li>
-                  <a href="#testimonials" className="hover:text-[#EBD183] transition-colors">
+                  <button
+                    type="button"
+                    onClick={() => scrollToSection('testimonials')}
+                    className="hover:text-[#FFD700] transition-colors cursor-pointer"
+                  >
                     यजमान अनुभव
-                  </a>
+                  </button>
                 </li>
               </ul>
             </div>
 
             <div className="md:col-span-3">
-              <p className="text-xs font-semibold text-white mb-3">परामर्श समय</p>
-              <p className="text-xs text-[#B5C4EE] leading-relaxed">{OFFICE_INFO.timings}</p>
-              <p className="text-xs text-[#B5C4EE] mt-2">
-                UPI आईडी: <span className="font-mono text-[#EBD183]">{OFFICE_INFO.upiId}</span>
+              <p className="text-base font-semibold text-white mb-3">परामर्श समय</p>
+              <p className="text-sm text-[#FFFACD]/90 leading-relaxed">{OFFICE_INFO.timings}</p>
+              <p className="text-sm text-[#FFFACD]/90 mt-2.5">
+                UPI आईडी: <span className="font-mono text-[#FFD700]">{OFFICE_INFO.upiId}</span>
+              </p>
+              <p className="text-sm text-[#FFD700] mt-3 font-medium">
+                {OFFICE_INFO.closingBlessing}
               </p>
             </div>
           </div>
 
-          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#9AAEE3]">
+          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-[#FFFACD]/90 text-center sm:text-left">
             <p>
-              © {new Date().getFullYear()} {OFFICE_INFO.fullTitle}। सर्वाधिकार सुरक्षित।
+              © {new Date().getFullYear()}{' '}
+              <a
+                href="https://play.google.com/store/apps/dev?id=7882651542675618933"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#FFD700] hover:text-white underline underline-offset-4 decoration-[#DAA520] font-semibold transition-colors"
+              >
+                Mehra Foundation
+              </a>
+              । सर्वाधिकार सुरक्षित।
             </p>
-            <p>वैदिक ज्योतिष · वास्तु शास्त्र · पंचांग गणना — जोबनेर, जयपुर (राजस्थान)</p>
+            <p>
+              ज्योतिष · पूजा · धार्मिक अनुष्ठान — ग्राम बस्सी नागा, कालवाड़, तहसील जोबनेर, जिला
+              जयपुर (राजस्थान)
+            </p>
           </div>
         </div>
       </footer>

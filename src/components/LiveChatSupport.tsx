@@ -50,6 +50,9 @@ function generateOfficeReply(userText: string): string {
     q.includes('address') ||
     q.includes('location') ||
     q.includes('time') ||
+    q.includes('बस्सी') ||
+    q.includes('कालवाड़') ||
+    q.includes('kalwad') ||
     q.includes('जोबनेर') ||
     q.includes('जयपुर')
   ) {
@@ -62,7 +65,7 @@ function generateOfficeReply(userText: string): string {
     q.includes('chart') ||
     q.includes('जन्म')
   ) {
-    return 'आप इसी वेबसाइट के "कुंडली निर्माण" अनुभाग में जन्म तिथि, समय और शहर दर्ज करके निःशुल्क उत्तर व दक्षिण भारतीय लग्न कुंडली देख सकते हैं। विस्तृत व्यक्तिगत फलादेश हेतु आचार्य जी के साथ ₹501 में 45 मिनट का परामर्श बुक करें।';
+    return 'आप इसी वेबसाइट के "कुंडली निर्माण" अनुभाग में जन्म तिथि, समय और शहर दर्ज करके निःशुल्क उत्तर व दक्षिण भारतीय लग्न कुंडली देख सकते हैं। विस्तृत व्यक्तिगत फलादेश हेतु पंडित जी के साथ ₹501 में 45 मिनट का परामर्श बुक करें।';
   }
 
   if (
@@ -81,11 +84,23 @@ function generateOfficeReply(userText: string): string {
     q.includes('मांगलिक') ||
     q.includes('marriage')
   ) {
-    return 'विवाह एवं अष्टकूट गुण मिलान (36 गुण, मांगलिक दोष व परिहार विचार) का शुल्क ₹401 है। आप फ़ोन, वीडियो कॉल या बस्सी नागा कार्यालय आकर वर-वधू की कुंडली का परीक्षण करवा सकते हैं।';
+    return 'कुंडली मिलान एवं विवाह परामर्श का शुल्क ₹401 तथा संपूर्ण वैदिक विवाह संस्कार का शुल्क ₹2,100 है। आप फ़ोन, वीडियो कॉल या बस्सी नागा (कालवाड़) कार्यालय आकर संपर्क कर सकते हैं।';
+  }
+
+  if (
+    q.includes('पूजा') ||
+    q.includes('गृह प्रवेश') ||
+    q.includes('सत्यनारायण') ||
+    q.includes('रुद्राभिषेक') ||
+    q.includes('शांति') ||
+    q.includes('कथा') ||
+    q.includes('puja')
+  ) {
+    return 'पंडित योगेश गर्ग शास्त्री जी द्वारा गृह प्रवेश व वास्तु शांति (₹1,500), नवग्रह/पितृ दोष शांति पाठ (₹1,100), श्री सत्यनारायण कथा (₹751), रुद्राभिषेक (₹1,100) एवं सभी प्रकार के वैदिक पूजा-पाठ संपन्न कराए जाते हैं। बुकिंग हेतु 99822 26634 पर कॉल करें।';
   }
 
   if (q.includes('वास्तु') || q.includes('vastu') || q.includes('मकान') || q.includes('दुकान')) {
-    return 'गृह, भूखंड अथवा व्यापारिक प्रतिष्ठान हेतु बिना तोड़-फोड़ के वैदिक वास्तु परामर्श का शुल्क ₹1,100 (60 मिनट) है। कृपया नक्शा या दिशा विवरण साथ रखें।';
+    return 'गृह, भूखंड अथवा व्यापारिक प्रतिष्ठान हेतु बिना तोड़-फोड़ के वास्तु दोष निवारण परामर्श का शुल्क ₹1,100 (60 मिनट) है। कृपया नक्शा या दिशा विवरण साथ रखें।';
   }
 
   if (
@@ -95,10 +110,10 @@ function generateOfficeReply(userText: string): string {
     q.includes('call') ||
     q.includes('whatsapp')
   ) {
-    return `आप आचार्य योगेश कुमार शर्मा जी से सीधे मोबाइल नंबर ${OFFICE_INFO.phoneDisplay} पर बात कर सकते हैं या नीचे दिए गए व्हाट्सएप बटन से संदेश भेज सकते हैं।`;
+    return `आप ${OFFICE_INFO.acharyaName} से सीधे मोबाइल नंबर ${OFFICE_INFO.phoneDisplay} पर बात कर सकते हैं या नीचे दिए गए व्हाट्सएप बटन से संदेश भेज सकते हैं।`;
   }
 
-  return `आपका संदेश प्राप्त हुआ। आचार्य योगेश कुमार शर्मा जी के कार्यालय (${OFFICE_INFO.addressLine1}, जयपुर) से शीघ्र मार्गदर्शन हेतु आप सीधे ${OFFICE_INFO.phoneDisplay} पर कॉल कर सकते हैं या नीचे "परामर्श बुक करें" पर क्लिक करके समय निश्चित कर सकते हैं।`;
+  return `आपका संदेश प्राप्त हुआ। ${OFFICE_INFO.acharyaName} के कार्यालय (${OFFICE_INFO.addressLine1}, जयपुर) से शीघ्र मार्गदर्शन हेतु आप सीधे ${OFFICE_INFO.phoneDisplay} पर कॉल कर सकते हैं या नीचे "परामर्श बुक करें" पर क्लिक करके समय निश्चित कर सकते हैं।`;
 }
 
 export const LiveChatSupport: React.FC<LiveChatSupportProps> = ({onNavigateToBooking}) => {
@@ -108,7 +123,7 @@ export const LiveChatSupport: React.FC<LiveChatSupportProps> = ({onNavigateToBoo
     {
       id: 'welcome',
       sender: 'office',
-      text: 'नमस्कार! ज्योतिष कार्यालय (आचार्य योगेश कुमार शर्मा, बस्सी नागा, जोबनेर) में आपका स्वागत है। परामर्श समय, शुल्क, कुंडली निर्माण या कार्यालय पते से जुड़ा कोई भी प्रश्न पूछें।',
+      text: `॥ ॐ श्री गणेशाय नमः ॥ ${OFFICE_INFO.fullTitle} (बस्सी नागा, कालवाड़, जोबनेर) में आपका स्वागत है। कुंडली मिलान, विवाह संस्कार, गृह प्रवेश, रुद्राभिषेक, सत्यनारायण कथा या परामर्श शुल्क से जुड़ा कोई भी प्रश्न पूछें।`,
       time: getTimeLabel(),
     },
   ]);
@@ -150,35 +165,35 @@ export const LiveChatSupport: React.FC<LiveChatSupportProps> = ({onNavigateToBoo
   };
 
   return (
-    <div className="fixed bottom-4 right-4 z-40 no-print">
+    <div className="fixed bottom-3 right-3 sm:bottom-5 sm:right-5 z-40 no-print">
       {isOpen ? (
         <div
           role="dialog"
           aria-label="ज्योतिष कार्यालय लाइव सहायता चैट"
-          className="w-[calc(100vw-2rem)] max-w-[370px] bg-[#F8FAFD] border border-[#DCE3F2] rounded-xl shadow-xl overflow-hidden flex flex-col max-h-[78vh]"
+          className="w-[calc(100vw-1.5rem)] max-w-[390px] bg-[#FFFEF4] border-2 border-[#DAA520] rounded-xl shadow-xl overflow-hidden flex flex-col max-h-[82vh]"
         >
           {/* Header */}
-          <div className="bg-[#0D1B45] text-white px-4 py-3.5 flex items-center justify-between gap-3">
-            <div>
-              <h3 className="font-display text-base text-white">कार्यालय सहायता संवाद</h3>
-              <p className="text-[11px] text-[#E1B941]">
-                आचार्य योगेश कुमार शर्मा · {OFFICE_INFO.phoneDisplay}
+          <div className="bg-[#093275] text-white px-4 py-3.5 border-b-2 border-[#FFD700] flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <h3 className="font-display text-lg text-white">कार्यालय सहायता संवाद</h3>
+              <p className="text-xs text-[#FFD700] truncate">
+                {OFFICE_INFO.acharyaName} · {OFFICE_INFO.phoneDisplay}
               </p>
             </div>
             <button
               type="button"
               onClick={() => setIsOpen(false)}
               aria-label="सहायता चैट बंद करें"
-              className="w-9 h-9 rounded-lg flex items-center justify-center text-[#C8D4F5] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              className="w-9 h-9 rounded-lg flex items-center justify-center text-[#FFFACD] hover:text-[#FFD700] hover:bg-white/10 transition-colors shrink-0 cursor-pointer"
             >
-              <X className="w-4 h-4" />
+              <X className="w-5 h-5" />
             </button>
           </div>
 
           {/* Messages Feed */}
           <div
             ref={scrollRef}
-            className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#F8FAFD] min-h-[240px]"
+            className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#FFFEF4] min-h-[240px]"
           >
             {messages.map((msg) => (
               <div
@@ -186,15 +201,15 @@ export const LiveChatSupport: React.FC<LiveChatSupportProps> = ({onNavigateToBoo
                 className={`flex flex-col ${msg.sender === 'user' ? 'items-end' : 'items-start'}`}
               >
                 <div
-                  className={`max-w-[86%] rounded-lg px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-line ${
+                  className={`max-w-[88%] rounded-lg px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-line ${
                     msg.sender === 'user'
-                      ? 'bg-[#4169E1] text-white'
-                      : 'bg-white border border-[#DCE3F2] text-[#121C3A]'
+                      ? 'bg-[#0F52BA] text-white'
+                      : 'bg-white border border-[#DAA520]/65 text-[#0B1F44]'
                   }`}
                 >
                   {msg.text}
                 </div>
-                <span className="text-[10px] text-[#4A5578] mt-1 font-mono tabular-nums">
+                <span className="text-xs text-[#3A4E73] mt-1 font-mono tabular-nums">
                   {msg.time}
                 </span>
               </div>
@@ -202,14 +217,14 @@ export const LiveChatSupport: React.FC<LiveChatSupportProps> = ({onNavigateToBoo
           </div>
 
           {/* Quick Topic Buttons */}
-          <div className="px-3.5 py-2.5 bg-[#EEF2FB] border-t border-[#DCE3F2]">
+          <div className="px-3.5 py-2.5 bg-[#FFFACD] border-t border-[#F0E68C]">
             <div className="flex flex-wrap gap-1.5">
               {QUICK_PROMPTS.map((prompt) => (
                 <button
                   key={prompt}
                   type="button"
                   onClick={() => sendMessage(prompt)}
-                  className="px-2.5 py-1.5 rounded-md bg-white border border-[#DCE3F2] text-[11px] text-[#121C3A] hover:border-[#4169E1] hover:text-[#1D44B8] transition-colors whitespace-nowrap cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-md bg-white border border-[#DAA520]/70 text-xs sm:text-sm text-[#0B1F44] hover:border-[#0F52BA] hover:text-[#0F52BA] transition-colors whitespace-nowrap cursor-pointer"
                 >
                   {prompt}
                 </button>
@@ -218,12 +233,12 @@ export const LiveChatSupport: React.FC<LiveChatSupportProps> = ({onNavigateToBoo
           </div>
 
           {/* Direct Action Bar (Call / Booking / WhatsApp) */}
-          <div className="px-3.5 py-2 bg-white border-t border-[#DCE3F2] flex items-center justify-between gap-2 text-[11px]">
+          <div className="px-3.5 py-2.5 bg-white border-t border-[#F0E68C] flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
             <a
               href={`tel:+91${OFFICE_INFO.phoneRaw}`}
-              className="inline-flex items-center gap-1 text-[#121C3A] hover:text-[#1D44B8] font-medium whitespace-nowrap"
+              className="inline-flex items-center gap-1 text-[#0B1F44] hover:text-[#0F52BA] font-medium whitespace-nowrap"
             >
-              <Phone className="w-3.5 h-3.5 text-[#B8921D]" />
+              <Phone className="w-3.5 h-3.5 text-[#DAA520]" />
               सीधे कॉल करें
             </a>
             <a
@@ -240,7 +255,7 @@ export const LiveChatSupport: React.FC<LiveChatSupportProps> = ({onNavigateToBoo
                 setIsOpen(false);
                 onNavigateToBooking();
               }}
-              className="inline-flex items-center gap-1 text-[#1D44B8] hover:underline font-medium whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center gap-1 text-[#0F52BA] hover:underline font-semibold whitespace-nowrap cursor-pointer"
             >
               <Calendar className="w-3.5 h-3.5" />
               परामर्श बुक करें
@@ -250,22 +265,22 @@ export const LiveChatSupport: React.FC<LiveChatSupportProps> = ({onNavigateToBoo
           {/* Message Input */}
           <form
             onSubmit={handleFormSubmit}
-            className="p-3 bg-white border-t border-[#DCE3F2] flex items-center gap-2"
+            className="p-3 bg-white border-t border-[#F0E68C] flex items-center gap-2"
           >
             <input
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="अपना प्रश्न हिंदी या अंग्रेजी में लिखें..."
+              placeholder="अपना प्रश्न हिंदी या अंग्रेज़ी में लिखें..."
               aria-label="सहायता संदेश लिखें"
-              className="flex-1 h-10 px-3 rounded-lg bg-[#F8FAFD] border border-[#DCE3F2] text-xs text-[#121C3A] focus:outline-none focus:border-[#4169E1]"
+              className="flex-1 h-11 px-3 rounded-lg bg-[#FFFEF4] border border-[#DAA520]/75 text-sm text-[#0B1F44] focus:outline-none focus:border-[#0F52BA]"
             />
             <button
               type="submit"
               aria-label="संदेश भेजें"
-              className="w-10 h-10 rounded-lg bg-[#4169E1] hover:bg-[#1D44B8] text-white flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+              className="w-11 h-11 rounded-lg bg-[#0F52BA] hover:bg-[#0B3D8F] text-white flex items-center justify-center transition-colors shrink-0 cursor-pointer"
             >
-              <Send className="w-4 h-4" />
+              <Send className="w-4 h-4 text-[#FFD700]" />
             </button>
           </form>
         </div>
@@ -274,9 +289,9 @@ export const LiveChatSupport: React.FC<LiveChatSupportProps> = ({onNavigateToBoo
           type="button"
           onClick={() => setIsOpen(true)}
           aria-label="लाइव सहायता संवाद खोलें"
-          className="inline-flex items-center gap-2.5 h-12 px-4 rounded-lg bg-[#4169E1] hover:bg-[#1D44B8] text-white text-sm font-medium shadow-lg border border-[#E1B941]/40 transition-colors whitespace-nowrap cursor-pointer"
+          className="inline-flex items-center gap-2.5 h-12 px-4 sm:px-5 rounded-lg bg-[#0F52BA] hover:bg-[#0B3D8F] text-white text-sm sm:text-base font-semibold shadow-lg border-2 border-[#FFD700]/75 transition-colors whitespace-nowrap cursor-pointer"
         >
-          <MessageCircle className="w-4 h-4 shrink-0 text-[#EBD183]" />
+          <MessageCircle className="w-4 h-4 sm:w-5 sm:h-5 shrink-0 text-[#FFD700]" />
           <span>सीधी सहायता चैट</span>
         </button>
       )}

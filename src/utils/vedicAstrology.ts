@@ -6,7 +6,7 @@ export interface CityOption {
 }
 
 export const INDIAN_CITIES: CityOption[] = [
-  {name: 'जोबनेर / बस्सी नागा', state: 'राजस्थान', lat: 26.9708, lng: 75.3822},
+  {name: 'बस्सी नागा / कालवाड़ / जोबनेर', state: 'राजस्थान', lat: 26.9808, lng: 75.5001},
   {name: 'जयपुर', state: 'राजस्थान', lat: 26.9124, lng: 75.7873},
   {name: 'अजमेर', state: 'राजस्थान', lat: 26.4499, lng: 74.6399},
   {name: 'किशनगढ़', state: 'राजस्थान', lat: 26.5867, lng: 74.8568},
@@ -66,38 +66,38 @@ interface NakshatraMeta {
   name: string;
   lord: string;
   gana: 'देव' | 'मनुष्य' | 'राक्षस';
-  nadi: 'आद्य' | 'मध्य' | 'अन्त्य';
+  nadi: 'आद्य' | 'मध्य' | 'अंत्य';
   yoni: string;
 }
 
 export const NAKSHATRAS: NakshatraMeta[] = [
   {name: 'अश्विनी', lord: 'केतु', gana: 'देव', nadi: 'आद्य', yoni: 'अश्व'},
   {name: 'भरणी', lord: 'शुक्र', gana: 'मनुष्य', nadi: 'मध्य', yoni: 'गज'},
-  {name: 'कृत्तिका', lord: 'सूर्य', gana: 'राक्षस', nadi: 'अन्त्य', yoni: 'मेष'},
-  {name: 'रोहिणी', lord: 'चंद्र', gana: 'मनुष्य', nadi: 'अन्त्य', yoni: 'सर्प'},
+  {name: 'कृत्तिका', lord: 'सूर्य', gana: 'राक्षस', nadi: 'अंत्य', yoni: 'मेष'},
+  {name: 'रोहिणी', lord: 'चंद्र', gana: 'मनुष्य', nadi: 'अंत्य', yoni: 'सर्प'},
   {name: 'मृगशिरा', lord: 'मंगल', gana: 'देव', nadi: 'मध्य', yoni: 'सर्प'},
   {name: 'आर्द्रा', lord: 'राहु', gana: 'मनुष्य', nadi: 'आद्य', yoni: 'श्वान'},
   {name: 'पुनर्वसु', lord: 'गुरु', gana: 'देव', nadi: 'आद्य', yoni: 'मार्जार'},
   {name: 'पुष्य', lord: 'शनि', gana: 'देव', nadi: 'मध्य', yoni: 'मेष'},
-  {name: 'आश्लेषा', lord: 'बुध', gana: 'राक्षस', nadi: 'अन्त्य', yoni: 'मार्जार'},
-  {name: 'मघा', lord: 'केतु', gana: 'राक्षस', nadi: 'अन्त्य', yoni: 'मूषक'},
+  {name: 'आश्लेषा', lord: 'बुध', gana: 'राक्षस', nadi: 'अंत्य', yoni: 'मार्जार'},
+  {name: 'मघा', lord: 'केतु', gana: 'राक्षस', nadi: 'अंत्य', yoni: 'मूषक'},
   {name: 'पूर्वाफाल्गुनी', lord: 'शुक्र', gana: 'मनुष्य', nadi: 'मध्य', yoni: 'मूषक'},
   {name: 'उत्तराफाल्गुनी', lord: 'सूर्य', gana: 'मनुष्य', nadi: 'आद्य', yoni: 'गौ'},
   {name: 'हस्त', lord: 'चंद्र', gana: 'देव', nadi: 'आद्य', yoni: 'महिष'},
   {name: 'चित्रा', lord: 'मंगल', gana: 'राक्षस', nadi: 'मध्य', yoni: 'व्याघ्र'},
-  {name: 'स्वाति', lord: 'राहु', gana: 'देव', nadi: 'अन्त्य', yoni: 'महिष'},
-  {name: 'विशाखा', lord: 'गुरु', gana: 'राक्षस', nadi: 'अन्त्य', yoni: 'व्याघ्र'},
+  {name: 'स्वाति', lord: 'राहु', gana: 'देव', nadi: 'अंत्य', yoni: 'महिष'},
+  {name: 'विशाखा', lord: 'गुरु', gana: 'राक्षस', nadi: 'अंत्य', yoni: 'व्याघ्र'},
   {name: 'अनुराधा', lord: 'शनि', gana: 'देव', nadi: 'मध्य', yoni: 'मृग'},
   {name: 'ज्येष्ठा', lord: 'बुध', gana: 'राक्षस', nadi: 'आद्य', yoni: 'मृग'},
   {name: 'मूल', lord: 'केतु', gana: 'राक्षस', nadi: 'आद्य', yoni: 'श्वान'},
   {name: 'पूर्वाषाढ़ा', lord: 'शुक्र', gana: 'मनुष्य', nadi: 'मध्य', yoni: 'वानर'},
-  {name: 'उत्तराषाढ़ा', lord: 'सूर्य', gana: 'मनुष्य', nadi: 'अन्त्य', yoni: 'नकुल'},
-  {name: 'श्रवण', lord: 'चंद्र', gana: 'देव', nadi: 'अन्त्य', yoni: 'वानर'},
+  {name: 'उत्तराषाढ़ा', lord: 'सूर्य', gana: 'मनुष्य', nadi: 'अंत्य', yoni: 'नकुल'},
+  {name: 'श्रवण', lord: 'चंद्र', gana: 'देव', nadi: 'अंत्य', yoni: 'वानर'},
   {name: 'धनिष्ठा', lord: 'मंगल', gana: 'राक्षस', nadi: 'मध्य', yoni: 'सिंह'},
   {name: 'शतभिषा', lord: 'राहु', gana: 'राक्षस', nadi: 'आद्य', yoni: 'अश्व'},
   {name: 'पूर्वाभाद्रपद', lord: 'गुरु', gana: 'मनुष्य', nadi: 'आद्य', yoni: 'सिंह'},
   {name: 'उत्तराभाद्रपद', lord: 'शनि', gana: 'मनुष्य', nadi: 'मध्य', yoni: 'गौ'},
-  {name: 'रेवती', lord: 'बुध', gana: 'देव', nadi: 'अन्त्य', yoni: 'गज'},
+  {name: 'रेवती', lord: 'बुध', gana: 'देव', nadi: 'अंत्य', yoni: 'गज'},
 ];
 
 const DASHA_SEQUENCE: Array<{lord: string; years: number}> = [
@@ -353,7 +353,7 @@ function getDignity(planetId: string, rashiIndex: number): string {
 
   if (exalt[planetId] === rashiIndex) return 'उच्च';
   if (debil[planetId] === rashiIndex) return 'नीच';
-  if (own[planetId]?.includes(rashiIndex)) return 'स्वग्रही';
+  if (own[planetId]?.includes(rashiIndex)) return 'स्वगृही';
   return 'सामान्य';
 }
 
@@ -487,6 +487,21 @@ export function calculateVedicKundli(input: KundliInput): KundliResult {
   // Manglik check (Mars in 1, 4, 7, 8, 12 houses from Lagna)
   const manglikHouses = [1, 4, 7, 8, 12];
   const isManglik = manglikHouses.includes(mars.house);
+  const bhavaNames = [
+    'प्रथम',
+    'द्वितीय',
+    'तृतीय',
+    'चतुर्थ',
+    'पंचम',
+    'षष्ठ',
+    'सप्तम',
+    'अष्टम',
+    'नवम',
+    'दशम',
+    'एकादश',
+    'द्वादश',
+  ];
+  const marsBhavaLabel = bhavaNames[mars.house - 1] || `${mars.house}`;
 
   return {
     input,
@@ -504,8 +519,8 @@ export function calculateVedicKundli(input: KundliInput): KundliResult {
       isManglik,
       marsHouse: mars.house,
       summary: isManglik
-        ? `मंगल ${mars.house}वें भाव में स्थित है — आंशिक/पूर्ण मांगलिक योग (परिहार परीक्षण परामर्श योग्य)`
-        : `मंगल ${mars.house}वें भाव में स्थित है — अमांगलिक (मांगलिक दोष नहीं)`,
+        ? `मंगल ${marsBhavaLabel} भाव में स्थित है — आंशिक/पूर्ण मांगलिक योग (परिहार परीक्षण परामर्श योग्य)`
+        : `मंगल ${marsBhavaLabel} भाव में स्थित है — अमांगलिक (मांगलिक दोष नहीं)`,
     },
     planets,
     dashas,

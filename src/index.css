@@ -5,32 +5,47 @@
   --font-sans: "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  /* Royal Blue & Vedic Gold Palette from User Swatch */
-  --color-royal-deep: #1D44B8;
-  --color-royal: #4169E1;
-  --color-royal-soft: #839DEB;
-  --color-gold-deep: #B8921D;
-  --color-gold: #E1B941;
-  --color-gold-soft: #EBD183;
+  /* 5-Color Vedic Sapphire & Gold Swatch */
+  --color-sapphire: #0F52BA;
+  --color-sapphire-hover: #0B3D8F;
+  --color-sapphire-deep: #093275;
+  --color-sapphire-panel: #124291;
+  --color-goldenrod: #DAA520;
+  --color-gold-bright: #FFD700;
+  --color-gold-khaki: #F0E68C;
+  --color-cream-lemon: #FFFACD;
 
-  /* Derived High-Contrast Surfaces & Ink */
-  --color-canvas: #F8FAFD;
-  --color-surface-tint: #EEF2FB;
-  --color-gold-wash: #FCF8EB;
-  --color-ivory: #FFFFFF;
-  --color-ink: #121C3A;
-  --color-ink-muted: #4A5578;
-  --color-hairline: #DCE3F2;
-  --color-royal-night: #0D1B45;
-  --color-royal-panel: #152863;
+  /* Derived High-Contrast Surfaces & Accessible Ink */
+  --color-canvas: #FFFEF4;
+  --color-surface-cream: #FFFACD;
+  --color-surface-ivory: #FFFFFF;
+  --color-ink: #0B1F44;
+  --color-ink-muted: #3A4E73;
+  --color-gold-ink: #8A650B;
+  --color-border-gold: #E6CF73;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
     font-family: var(--font-sans);
+    font-size: 16.5px;
     color: var(--color-ink);
     background-color: var(--color-canvas);
+    overflow-x: clip;
+  }
+
+  @media (min-width: 640px) {
+    html {
+      font-size: 17px;
+    }
+  }
+
+  body {
+    overflow-x: clip;
+    line-height: 1.65;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
   }
 
   h1,
